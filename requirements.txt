@@ -1,0 +1,12 @@
+tensorflow>=2.17
+streamlit>=1.49
+scikit-learn
+pillow
+numpy
+matplotlib
+opencv-python-headless
+scipy
+fastapi
+uvicorn
+jinja2
+python-multipart

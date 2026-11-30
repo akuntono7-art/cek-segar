@@ -1,0 +1,74 @@
+[
+  {
+    "kelas": "Apple",
+    "nama": "Apel",
+    "segar": "contoh/segar/apple.jpg",
+    "sumber_segar": "data_siap/test/Apple__Healthy/freshapples_a_f001.png",
+    "busuk": "contoh/busuk/apple.jpg",
+    "sumber_busuk": "data_siap/test/Apple__Rotten/rottenapples_a_r001.png"
+  },
+  {
+    "kelas": "Banana",
+    "nama": "Pisang",
+    "segar": "contoh/segar/banana.jpg",
+    "sumber_segar": "data_siap/test/Banana__Healthy/freshbanana_b_f001.png",
+    "busuk": "contoh/busuk/banana.jpg",
+    "sumber_busuk": "data_siap/test/Banana__Rotten/rottenbanana_b_r001.png"
+  },
+  {
+    "kelas": "BitterGourd",
+    "nama": "Pare",
+    "segar": "contoh/segar/bittergourd.jpg",
+    "sumber_segar": "data_gabung/BitterGourd__Healthy/train_freshbittergroud_bitter-gourd 1.jpg_0_1118.jpg",
+    "busuk": "contoh/busuk/bittergourd.jpg",
+    "sumber_busuk": "data_gabung/BitterGourd__Rotten/train_rottenbittergroud_IMG_20200824_182208.jpg_0_2930.jpg"
+  },
+  {
+    "kelas": "Capsicum",
+    "nama": "Paprika",
+    "segar": "contoh/segar/capsicum.jpg",
+    "sumber_segar": "data_gabung/Capsicum__Healthy/train_freshcapsicum_capsicum3_0.jpg_0_1000.jpg",
+    "busuk": "contoh/busuk/capsicum.jpg",
+    "sumber_busuk": "data_gabung/Capsicum__Rotten/train_rottencapsicum_IMG_20200901_181735.jpg_0_1126.jpg"
+  },
+  {
+    "kelas": "Cucumber",
+    "nama": "Timun",
+    "segar": "contoh/segar/cucumber.jpg",
+    "sumber_segar": "data_siap/test/Cucumber__Healthy/freshcucumber_c_f001.png",
+    "busuk": "contoh/busuk/cucumber.jpg",
+    "sumber_busuk": "data_siap/test/Cucumber__Rotten/rottencucumber_c_r001.png"
+  },
+  {
+    "kelas": "Okra",
+    "nama": "Okra",
+    "segar": "contoh/segar/okra.jpg",
+    "sumber_segar": "data_siap/test/Okra__Healthy/freshokra_o_f001.png",
+    "busuk": "contoh/busuk/okra.jpg",
+    "sumber_busuk": "data_siap/test/Okra__Rotten/rottenokra_o_r001.png"
+  },
+  {
+    "kelas": "Orange",
+    "nama": "Jeruk",
+    "segar": "contoh/segar/orange.jpg",
+    "sumber_segar": "data_siap/test/Orange__Healthy/freshoranges_rotated_by_15_Screen Shot 2018-06-12 at 11.50.41 PM.png",
+    "busuk": "contoh/busuk/orange.jpg",
+    "sumber_busuk": "data_siap/test/Orange__Rotten/rottenoranges_rotated_by_15_Screen Shot 2018-06-12 at 11.18.46 PM.png"
+  },
+  {
+    "kelas": "Potato",
+    "nama": "Kentang",
+    "segar": "contoh/segar/potato.jpg",
+    "sumber_segar": "data_siap/test/Potato__Healthy/freshpatato_p_f001.png",
+    "busuk": "contoh/busuk/potato.jpg",
+    "sumber_busuk": "data_siap/test/Potato__Rotten/rottenpatato_p_r001.png"
+  },
+  {
+    "kelas": "Tomato",
+    "nama": "Tomat",
+    "segar": "contoh/segar/tomato.jpg",
+    "sumber_segar": "data_siap/test/Tomato__Healthy/freshtamto_t_f001.png",
+    "busuk": "contoh/busuk/tomato.jpg",
+    "sumber_busuk": "data_siap/test/Tomato__Rotten/rottentamto_t_r001.png"
+  }
+]
