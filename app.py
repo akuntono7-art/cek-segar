@@ -1310,6 +1310,82 @@ div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) > div[d
 
 /* Kalau ingin versi kartu terang, ganti `.rec-box` background ke #F3F1E9 dan `.rec-title/.rec-text` ke #1A241E. */
 
+/* ---------- Layer Visualisasi Viewport: scroll horizontal + smooth ---------- */
+.st-key-viewport_layer_scroll { max-width: 100% !important; min-width: 0 !important; }
+.st-key-viewport_layer { min-width: 0 !important; max-width: 100% !important; }
+.st-key-viewport_layer_scroll [data-testid="stButtonGroup"],
+.st-key-viewport_layer [data-testid="stButtonGroup"] {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: scroll !important;
+    overflow-y: hidden !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0.25rem 0.25rem 0.65rem !important;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.5rem;
+    overscroll-behavior-x: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #163020 #E7ECE2;
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+}
+.st-key-viewport_layer [data-testid="stButtonGroup"] button {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+}
+/* kalau browser support, scroll fade hint */
+.st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar { height: 8px; }
+.st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar-track { background: #E7ECE2; border-radius: 999px; }
+.st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar-thumb { background: #163020; border-radius: 999px; }
+
+/* ---------- Whole web smooth scroll + scroll reveal ---------- */
+html, body, * { scroll-behavior: smooth; }
+html { scroll-padding-top: 5rem; }
+body { overscroll-behavior-y: smooth; }
+/* smooth scrollbars di semua elemen scrollable */
+[style*="overflow"] , pre, table, textarea, [data-testid="stDataFrame"], [data-testid="stTabs"], [role="tablist"] {
+    scrollbar-width: thin; scrollbar-color: #163020 #E7ECE2; scroll-behavior: smooth;
+}
+/* Semua indikasi loading -> skeleton shimmer, bukan hanya spinner */
+[data-testid="stSpinner"], .stSpinner, [data-testid="stSkeleton"], .stSkeleton,
+.stSpinner > div, [data-testid="stSpinner"] p {
+    border-radius: 12px !important;
+    background: #EFECE2 !important;
+    color: transparent !important;
+    border: 1px solid #DCD7C9 !important;
+}
+[data-testid="stSpinner"]::before, .stSpinner::before, [data-testid="stSkeleton"]::before, .stSkeleton::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(239,236,226,0) 0%, rgba(247,245,238,0.95) 50%, rgba(239,236,226,0) 100%);
+    background-size: 220% 100%;
+    animation: botaniqShimmer 1.45s ease-in-out infinite;
+    pointer-events: none;
+}
+[data-testid="stSpinner"], .stSpinner, [data-testid="stSkeleton"], .stSkeleton { position: relative; overflow: hidden; }
+.reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1), transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+.reveal-left { transform: translateX(-24px); }
+.reveal-left.is-visible { transform: none; }
+.reveal-right { transform: translateX(24px); }
+.reveal-right.is-visible { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .st-key-viewport_layer [data-testid="stButtonGroup"] { scroll-behavior: auto; }
+    .reveal, .reveal-left, .reveal-right { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+
 </style>
 """
 
@@ -2260,6 +2336,9 @@ with col_kiri:
 
     viewport_slot = st.empty()
 
+    # `Tahapan...` bareng upload + kamera; `_arsitektur_html` `Implementasi...` dipisah setelah scan.
+    st.caption("Tahapan pemrosesan citra dari segmentasi biner Otsu hingga deteksi tepi Sobel.")
+
     sumber = st.segmented_control(
         "Sumber Akuisisi Citra",
         ["🖼️ Upload Galeri", "📷 Scan Kamera"],
@@ -2390,12 +2469,13 @@ else:
   durasi = time.perf_counter() - mulai
 
   with col_kiri:
-    mode_view = st.segmented_control(
-        "Layer Visualisasi Viewport",
-        ["Lokalisasi CNN", "Citra Asli", "Tepi Sobel", "Segmentasi Lesi", "Biner Otsu", "Ruang HSV"],
-        default="Lokalisasi CNN",
-        key="viewport_layer",
-    )
+    with st.container(key="viewport_layer_scroll"):
+      mode_view = st.segmented_control(
+          "Layer Visualisasi Viewport",
+          ["Lokalisasi CNN", "Citra Asli", "Tepi Sobel", "Segmentasi Lesi", "Biner Otsu", "Ruang HSV"],
+          default="Lokalisasi CNN",
+          key="viewport_layer",
+      )
     if mode_view is None:
       mode_view = "Lokalisasi CNN"
 
@@ -2709,10 +2789,6 @@ if hasil_scan is not None:
   ])
 
   with tab1:
-    st.caption(
-        "Tahapan pemrosesan citra dari segmentasi biner Otsu hingga deteksi"
-        " tepi Sobel."
-    )
     c1, c2 = st.columns(2)
     c1.image(
         hasil_scan["vis_deteksi"],
@@ -2853,6 +2929,7 @@ if hasil_scan is not None:
 # ==============================================================================
 # SEKSI ARSITEKTUR & CONTOH DATASET + FOOTER
 # ==============================================================================
+# `Implementasi...` seksi arsitektur terpisah; `Tahapan...` sudah di panel acquisition + tab.
 st.markdown(_html_bersih(_arsitektur_html()), unsafe_allow_html=True)
 
 if _contoh_markup:
@@ -2866,4 +2943,71 @@ st.markdown(
     </div>
     """),
     unsafe_allow_html=True,
+)
+
+# ---------- Frontend-only smooth scroll + IntersectionObserver reveal ----------
+# CSS scroll-behavior + `.reveal`; no backend/endpoint changes.
+st.iframe(
+    r"""
+<script>
+(function(){
+  const p = window.parent;
+  const doc = p.document;
+  if (!doc || !doc.body) return;
+  const reduced = p.matchMedia && p.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const selectors = [
+    '.editorial-hero',
+    '.kpi', '.bento-box', '.tele-card', '.hist-box',
+    '.rec-box', '.arch-card', '.contoh-card', '.step-card',
+    '.scanner-shell', '.telemetry-section', '.kernel-panel',
+    '.st-key-left_lab_card', '.st-key-right_report_card',
+    '.st-key-viewport_layer', '[data-testid="stMetric"]',
+    '.botaniq-footer'
+  ].join(',');
+
+  if (p.__cekSegarScrollObserver) { p.__cekSegarScrollObserver.disconnect(); }
+  if (p.__cekSegarScrollMutation) { p.__cekSegarScrollMutation.disconnect(); }
+
+  function show(el) {
+    el.classList.add('is-visible');
+  }
+
+  function scan() {
+    const els = Array.from(doc.querySelectorAll(selectors));
+    if (reduced) {
+      els.forEach(function(el){ el.classList.add('reveal','is-visible'); });
+      return;
+    }
+    els.forEach(function(el){
+      if (el.classList.contains('reveal')) return;
+      el.classList.add('reveal');
+      if (p.__cekSegarScrollObserver) p.__cekSegarScrollObserver.observe(el);
+    });
+  }
+
+  doc.documentElement.style.scrollBehavior = reduced ? 'auto' : 'smooth';
+
+  if (reduced || !('IntersectionObserver' in p)) {
+    scan();
+    return;
+  }
+
+  p.__cekSegarScrollObserver = new p.IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (entry.isIntersecting) {
+        show(entry.target);
+        p.__cekSegarScrollObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  scan();
+
+  // Streamlit reruns append/replace nodes; rescan, jangan hide ulang.
+  p.__cekSegarScrollMutation = new p.MutationObserver(function(){ scan(); });
+  p.__cekSegarScrollMutation.observe(doc.body, { childList: true, subtree: true });
+})();
+</script>
+""",
+    height=0,
 )
