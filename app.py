@@ -1308,8 +1308,6 @@ div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) > div[d
 .rec-box .rec-top3 { color: #EFECE2 !important; border-top-color: rgba(247,245,238,0.25) !important; }
 .rec-box:hover { background: #1A241E !important; border-color: #2E6F40 !important; box-shadow: none !important; }
 
-/* Kalau ingin versi kartu terang, ganti `.rec-box` background ke #F3F1E9 dan `.rec-title/.rec-text` ke #1A241E. */
-
 /* ---------- Layer Visualisasi Viewport: scroll horizontal + smooth ---------- */
 .st-key-viewport_layer_scroll { max-width: 100% !important; min-width: 0 !important; }
 .st-key-viewport_layer { min-width: 0 !important; max-width: 100% !important; }
@@ -1337,7 +1335,6 @@ div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) > div[d
     white-space: nowrap !important;
     scroll-snap-align: start;
 }
-/* kalau browser support, scroll fade hint */
 .st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar { height: 8px; }
 .st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar-track { background: #E7ECE2; border-radius: 999px; }
 .st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar-thumb { background: #163020; border-radius: 999px; }
@@ -1346,11 +1343,9 @@ div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) > div[d
 html, body, * { scroll-behavior: smooth; }
 html { scroll-padding-top: 5rem; }
 body { overscroll-behavior-y: smooth; }
-/* smooth scrollbars di semua elemen scrollable */
 [style*="overflow"] , pre, table, textarea, [data-testid="stDataFrame"], [data-testid="stTabs"], [role="tablist"] {
     scrollbar-width: thin; scrollbar-color: #163020 #E7ECE2; scroll-behavior: smooth;
 }
-/* Semua indikasi loading -> skeleton shimmer, bukan hanya spinner */
 [data-testid="stSpinner"], .stSpinner, [data-testid="stSkeleton"], .stSkeleton,
 .stSpinner > div, [data-testid="stSpinner"] p {
     border-radius: 12px !important;
@@ -1441,7 +1436,7 @@ st.markdown(
       </div>
       <div>
         <p class="editorial-desc">
-          Terapkan filter spasial (Median, Gaussian, CLAHE, Sobel, Otsu) dan klasifikasi CNN MobileNetV3 secara langsung pada citra objek tunggal untuk mendeteksi nekrosis, kapang, dan distribusi warna HSV.
+          Terapkan filter spasial (Median, Gaussian, Sharpen, CLAHE, Sobel, Otsu) dan klasifikasi CNN MobileNetV3 secara langsung pada citra objek tunggal untuk mendeteksi nekrosis, kapang, dan distribusi warna HSV.
         </p>
       </div>
     </section>
@@ -1595,6 +1590,13 @@ def _svg_histogram_rgb(hist_rgb: list[np.ndarray]) -> str:
 
 
 def _info_kernel(filter_mode: str, pakai_clahe: bool) -> dict:
+  if filter_mode == "Sharpen":
+    return {
+        "dim": "High-Pass 3×3",
+        "title": "Laplacian Image Sharpening",
+        "desc": "Mempertegas transisi intensitas tepi dan tekstur permukaan pada citra yang agak kabur (blur).",
+        "matrix": "[  0 -1  0 ]\n[ -1  5 -1 ]\n[  0 -1  0 ]",
+    }
   if filter_mode == "Gaussian":
     return {
         "dim": "Kernel 3×3 (σ=1.1)",
@@ -1619,7 +1621,7 @@ def _info_kernel(filter_mode: str, pakai_clahe: bool) -> dict:
   return {
       "dim": "Identity 3×3",
       "title": "Citra Asli Full-Color (24-bit RGB)",
-      "desc": "Menampilkan sinyal citra asli f(x,y) tanpa modifikasi kernel ketetanggaan. Aktifkan Median, Gaussian, atau CLAHE untuk restorasi.",
+      "desc": "Menampilkan sinyal citra asli f(x,y) tanpa modifikasi kernel ketetanggaan. Aktifkan Median, Gaussian, Sharpen, atau CLAHE untuk restorasi.",
       "matrix": "[ 0  0  0 ]\n[ 0  1  0 ]\n[ 0  0  0 ]",
   }
 
@@ -1861,12 +1863,30 @@ def _segmentasi_objek_utama(
   )
 
 
+def _pad_persegi(
+    img: Image.Image, warna_latar: tuple[int, int, int] = (255, 255, 255)
+) -> Image.Image:
+  """Menambahkan padding persegi (letterbox) agar rasio aspek buah lonjong tidak gepeng saat resize."""
+  w, h = img.size
+  sisi = max(w, h)
+  kanvas = Image.new("RGB", (sisi, sisi), warna_latar)
+  kanvas.paste(img, ((sisi - w) // 2, (sisi - h) // 2))
+  return kanvas
+
+
 def _terapkan_denoise(img: Image.Image, mode: str) -> Image.Image:
-  """Filter peredam derau (P02/P05)."""
+  """Filter spasial peredam derau & penajam tepi (P02/P05)."""
   if mode == "Median":
     return img.filter(ImageFilter.MedianFilter(size=3))
   if mode == "Gaussian":
     return img.filter(ImageFilter.GaussianBlur(radius=1.1))
+  if mode == "Sharpen":
+    kernel_tajam = ImageFilter.Kernel(
+        size=(3, 3),
+        kernel=(0, -1, 0, -1, 5, -1, 0, -1, 0),
+        scale=1,
+    )
+    return img.filter(kernel_tajam)
   return img
 
 
@@ -2036,19 +2056,56 @@ def analisis_citra_tunggal(
   crop_box = gambar_proses.crop((ox1, oy1, ox2, oy2))
   crop_clean, ada_jaring = _bersihkan_jaring_untuk_cnn(crop_box)
   img_full = gambar_proses.copy()
+
+  # Netralkan latar belakang di luar masker objek pada crop_clean agar mirip dataset latih
+  mask_full_res = (
+      np.array(
+          Image.fromarray(np.uint8(mask_fg) * 255).resize(
+              (w_asli, h_asli), Image.NEAREST
+          )
+      )
+      > 127
+  )
+  mask_crop = mask_full_res[oy1:oy2, ox1:ox2]
+  arr_crop = np.array(crop_clean, dtype=np.uint8)
+  if mask_crop.shape[:2] == arr_crop.shape[:2] and np.mean(mask_crop) > 0.15:
+    arr_crop[~mask_crop] = 255
+  crop_clean = Image.fromarray(arr_crop)
+
   if use_enhancement:
     crop_clean = enhance_ringan(crop_clean)
     img_full = enhance_ringan(img_full)
 
   x_crop = np.array(
-      crop_clean.resize((UKURAN, UKURAN), Image.BILINEAR), dtype=np.float32
+      _pad_persegi(crop_clean).resize((UKURAN, UKURAN), Image.BILINEAR),
+      dtype=np.float32,
   )
   x_full = np.array(
-      img_full.resize((UKURAN, UKURAN), Image.BILINEAR), dtype=np.float32
+      _pad_persegi(img_full).resize((UKURAN, UKURAN), Image.BILINEAR),
+      dtype=np.float32,
   )
   preds = model.predict(np.stack([x_full, x_crop], axis=0), verbose=0)
-  prob_vec = 0.65 * preds[0] + 0.35 * preds[1]
+  prob_vec = 0.30 * preds[0] + 0.70 * preds[1]
   hasil_cnn = simpulkan(prob_vec, kelas)
+
+  # Hitung probabilitas busuk khusus pada jenis komoditas yang terdeteksi
+  jenis_terpilih = str(hasil_cnn["jenis"])
+  p_segar_jenis, p_busuk_jenis = 0.0, 0.0
+  for idx, nama_kelas in enumerate(kelas):
+    bagian = nama_kelas.split("__")
+    nama_ind = NAMA.get(bagian[0].lower(), bagian[0])
+    if nama_ind == jenis_terpilih:
+      if len(bagian) > 1 and "rotten" in bagian[1].lower():
+        p_busuk_jenis += float(prob_vec[idx])
+      else:
+        p_segar_jenis += float(prob_vec[idx])
+
+  total_jenis = p_segar_jenis + p_busuk_jenis
+  cnn_busuk = (
+      (p_busuk_jenis / total_jenis)
+      if total_jenis > 1e-6
+      else float(hasil_cnn["busuk"])
+  )
 
   kulit_m = mask_fg & (~mask_jaring_global)
   if int(np.sum(kulit_m)) < 80:
@@ -2063,23 +2120,23 @@ def analisis_citra_tunggal(
   h_med = float(np.median(h_ch[kulit_m]))
   v_med = float(np.median(v_ch[kulit_m]))
 
-  batas_gelap = min(0.32, v_p15 * 0.75)
-  if hasil_cnn["jenis"] in {"Anggur", "Delima", "Kentang"}:
-    batas_gelap = min(0.20, v_p15 * 0.65)
+  batas_gelap = min(0.26, v_p15 * 0.70)
+  if jenis_terpilih in {"Anggur", "Delima", "Kentang", "Pare", "Timun"}:
+    batas_gelap = min(0.18, v_p15 * 0.60)
 
-  hijau_sehat = (h_ch >= 70.0) & (h_ch <= 170.0) & (s_ch > 0.35)
-  nek_lokal = (v_ch < batas_gelap) & (v_blackhat > 0.11)
-  nek_ekstrem = v_ch < min(0.14, batas_gelap * 0.65)
-  nek_m = kulit_m & (nek_lokal | nek_ekstrem) & (~hijau_sehat)
+  hijau_sehat = (h_ch >= 60.0) & (h_ch <= 170.0) & (s_ch > 0.28)
+  nek_lokal = (v_ch < batas_gelap) & (v_blackhat > 0.13)
+  nek_ekstrem = (v_ch < min(0.10, batas_gelap * 0.55)) & (v_blackhat > 0.06)
+  nek_m = kulit_interior & (nek_lokal | nek_ekstrem) & (~hijau_sehat)
 
-  kilau = _morph_dilate(v_ch > 0.80, radius=3)
+  kilau = _morph_dilate(v_ch > 0.78, radius=3)
   jam_raw = (
       kulit_interior
       & (~nek_m)
       & (~kilau)
-      & (s_ch < min(0.20, s_med * 0.45))
-      & (v_ch >= max(0.46, v_med * 0.98))
-      & (v_ch <= 0.76)
+      & (s_ch < min(0.16, s_med * 0.38))
+      & (v_ch >= max(0.50, v_med * 1.02))
+      & (v_ch <= 0.78)
   )
   jam_m = (
       cv2.morphologyEx(
@@ -2095,8 +2152,7 @@ def analisis_citra_tunggal(
   p_jamur = (n_jam / (float(n_kulit) + 1e-8)) * 100.0
   sobel_obj = float(np.mean(mag_sobel[kulit_interior]))
 
-  prob_visual_busuk = float(np.clip(p_rusak / 20.0, 0.0, 1.0))
-  cnn_busuk = float(hasil_cnn["busuk"])
+  prob_visual_busuk = float(np.clip(p_rusak / 32.0, 0.0, 1.0))
   yakin_jenis = float(hasil_cnn["yakin_jenis"])
   if ada_jaring:
     prob_busuk_akhir = float(0.45 * cnn_busuk + 0.55 * prob_visual_busuk)
@@ -2126,7 +2182,7 @@ def analisis_citra_tunggal(
 
   objek_info = {
       "box": (bx1, by1, bx2, by2),
-      "jenis": str(hasil_cnn["jenis"]),
+      "jenis": jenis_terpilih,
       "yakin_jenis": yakin_jenis,
       "di_bawah_ambang": yakin_jenis < ambang_dataset,
       "busuk": prob_busuk_akhir,
@@ -2136,7 +2192,7 @@ def analisis_citra_tunggal(
       "persen_rusak": float(p_rusak),
       "sobel_mean": float(sobel_obj),
       "kematangan": _estimasi_kematangan(
-          str(hasil_cnn["jenis"]), h_med, s_med, v_med, p_rusak
+          jenis_terpilih, h_med, s_med, v_med, p_rusak
       ),
       "diagnosis_singkat": _diagnosis_objek(
           status_kondisi, prob_busuk_akhir, p_rusak, p_jamur, sobel_obj
@@ -2290,7 +2346,7 @@ def _arsitektur_html() -> str:
       <div class="arch-card">
         <div class="arch-badge" style="background:rgba(22,48,32,0.1);color:#163020;">P02–P05</div>
         <h4>Restorasi &amp; Spatial Filtering</h4>
-        <p>Menggunakan <strong>Gaussian LPF</strong> dan <strong>Median Filter</strong> (non-linear) untuk mereduksi <em>salt &amp; pepper noise</em> saat akuisisi kamera, serta <strong>CLAHE</strong> pada kanal Luminance LAB.</p>
+        <p>Menggunakan <strong>Gaussian LPF</strong> dan <strong>Median Filter</strong> (non-linear) untuk mereduksi <em>salt &amp; pepper noise</em>, <strong>Sharpen</strong> untuk penajaman tepi, serta <strong>CLAHE</strong> pada kanal Luminance LAB.</p>
       </div>
       <div class="arch-card">
         <div class="arch-badge" style="background:rgba(217,119,6,0.14);color:#D97706;">P04</div>
@@ -2336,7 +2392,6 @@ with col_kiri:
 
     viewport_slot = st.empty()
 
-    # `Tahapan...` bareng upload + kamera; `_arsitektur_html` `Implementasi...` dipisah setelah scan.
     st.caption("Tahapan pemrosesan citra dari segmentasi biner Otsu hingga deteksi tepi Sobel.")
 
     sumber = st.segmented_control(
@@ -2361,9 +2416,9 @@ with col_kiri:
 
     filter_mode = st.segmented_control(
         "Pipeline Penapisan Citra (Spatial Filter)",
-        ["Tanpa Filter", "Median", "Gaussian"],
+        ["Tanpa Filter", "Median", "Gaussian", "Sharpen"],
         default="Tanpa Filter",
-        help="Median cocok untuk noise bintik (salt & pepper), Gaussian untuk noise halus.",
+        help="Median untuk noise bintik, Gaussian untuk noise halus, Sharpen untuk mempertegas foto agak blur.",
     )
     if filter_mode is None:
       filter_mode = "Tanpa Filter"
@@ -2452,7 +2507,6 @@ if berkas is None:
 elif gagal_baca or gambar is None:
   viewport_slot.error("File gambar tidak dapat dibaca. Gunakan format JPG atau PNG yang valid.")
 else:
-  # Tampilkan Skeleton Shimmer pada kedua kolom selama proses inferensi & DIP berjalan
   viewport_slot.markdown(_skeleton_viewport_html(), unsafe_allow_html=True)
   report_slot.markdown(_skeleton_laporan_html(), unsafe_allow_html=True)
 
@@ -2607,9 +2661,16 @@ else:
 
   peringatan_html = ""
   if obj["di_bawah_ambang"]:
-    peringatan_html = f"""
+    peringatan_html += f"""
     <div class="warn-banner">
       <strong>Peringatan Ambang Keyakinan:</strong> Keyakinan jenis (<strong>{obj['yakin_jenis']:.0%}</strong>) berada di bawah ambang <strong>{ambang_dataset:.0%}</strong>. Pastikan hanya ada satu objek yang jelas dengan pencahayaan merata.
+    </div>
+    """
+
+  if hasil_scan["laplacian_var"] < 65.0:
+    peringatan_html += f"""
+    <div class="warn-banner">
+      <strong>Deteksi Citra Blur (Var. Laplacian: {hasil_scan['laplacian_var']:.1f}):</strong> Fokus gambar rendah sehingga detail tekstur kulit &amp; tepi bercak berkurang. Aktifkan filter <strong>Sharpen</strong> atau ambil ulang foto dengan fokus lebih tajam.
     </div>
     """
 
@@ -2929,7 +2990,6 @@ if hasil_scan is not None:
 # ==============================================================================
 # SEKSI ARSITEKTUR & CONTOH DATASET + FOOTER
 # ==============================================================================
-# `Implementasi...` seksi arsitektur terpisah; `Tahapan...` sudah di panel acquisition + tab.
 st.markdown(_html_bersih(_arsitektur_html()), unsafe_allow_html=True)
 
 if _contoh_markup:
@@ -2946,7 +3006,6 @@ st.markdown(
 )
 
 # ---------- Frontend-only smooth scroll + IntersectionObserver reveal ----------
-# CSS scroll-behavior + `.reveal`; no backend/endpoint changes.
 st.iframe(
     r"""
 <script>
