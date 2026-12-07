@@ -1,3 +1,6 @@
+# ==============================================================================
+# [BAGIAN 1] KONFIGURASI HALAMAN, PATH MODEL & STYLING UI (CSS)
+# ==============================================================================
 import base64
 import csv
 import html
@@ -46,1352 +49,251 @@ def _html_bersih(teks: str) -> str:
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-    --paper: #F7F5EE;
-    --cream: #EFECE2;
-    --cream-soft: rgba(239, 236, 226, 0.68);
-    --surface: #FCFBF7;
-    --forest: #163020;
-    --moss: #2D5A3F;
-    --citrus: #D97706;
-    --clay: #C84B31;
-    --ink: #181A17;
-    --muted: #5C6158;
-    --line: rgba(24, 26, 23, 0.13);
-    --line-strong: rgba(24, 26, 23, 0.2);
+    --paper: #F7F5EE; --cream: #EFECE2; --surface: #FCFBF7;
+    --forest: #163020; --moss: #2D5A3F; --brand-2: #2E6F40;
+    --citrus: #D97706; --clay: #C84B31; --ink: #1A241E;
+    --muted: #5C665F; --line: #DCD7C9; --line-strong: rgba(24, 26, 23, 0.2);
     --font-serif: 'Fraunces', Georgia, serif;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* ---------- Dasar & Tipografi ---------- */
-.stApp {
-    background: var(--paper) !important;
-    color: var(--ink) !important;
-    font-family: var(--font-sans) !important;
-    -webkit-font-smoothing: antialiased;
-}
-.stApp p, .stApp label, .stApp li, .stApp input, .stApp button, .stApp select, .stApp textarea {
-    font-family: var(--font-sans);
-}
+.stApp { background: var(--paper) !important; color: var(--ink) !important; font-family: var(--font-sans) !important; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+.stApp *, .stApp *::before, .stApp *::after { box-sizing: border-box; }
+.stApp p, .stApp label, .stApp li, .stApp input, .stApp button, .stApp select, .stApp textarea { font-family: var(--font-sans); }
 header[data-testid="stHeader"] { background: transparent; }
-[data-testid="stToolbar"] { display: none; }
-#MainMenu, footer { visibility: hidden; }
+[data-testid="stToolbar"], #MainMenu, footer { display: none; visibility: hidden; }
+.block-container { max-width: 1280px; padding: 0.75rem 1.5rem 3.5rem !important; }
 
-.block-container {
-    max-width: 1260px;
-    padding-top: 0.75rem;
-    padding-bottom: 3.5rem;
-}
+@keyframes botaniqShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes laserScan { 0% { top: 8%; opacity: 0.35; } 50% { top: 88%; opacity: 0.95; } 100% { top: 8%; opacity: 0.35; } }
+.skel { background: linear-gradient(90deg, rgba(239,236,226,0.85) 20%, rgba(252,251,247,0.98) 50%, rgba(239,236,226,0.85) 80%); background-size: 200% 100%; animation: botaniqShimmer 1.45s ease-in-out infinite; border-radius: 10px; border: 1px solid rgba(24,26,23,0.06); }
+.skel-viewport { position: relative; aspect-ratio: 4/3; border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(45,90,63,0.25); margin-bottom: 0.9rem; }
+.skel-laser { position: absolute; left: 14px; right: 14px; height: 2px; background: linear-gradient(90deg, transparent, #2D5A3F, #D97706, #2D5A3F, transparent); box-shadow: 0 0 12px rgba(45,90,63,0.65); animation: laserScan 2s ease-in-out infinite; }
 
-/* ---------- Animasi Skeleton Shimmer & Laser Scan ---------- */
-@keyframes botaniqShimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
-}
-@keyframes laserScan {
-    0% { top: 8%; opacity: 0.35; }
-    50% { top: 88%; opacity: 0.95; }
-    100% { top: 8%; opacity: 0.35; }
-}
-.skel {
-    background: linear-gradient(
-        90deg,
-        rgba(239, 236, 226, 0.85) 20%,
-        rgba(252, 251, 247, 0.98) 50%,
-        rgba(239, 236, 226, 0.85) 80%
-    );
-    background-size: 200% 100%;
-    animation: botaniqShimmer 1.45s ease-in-out infinite;
-    border-radius: 10px;
-    border: 1px solid rgba(24, 26, 23, 0.06);
-}
-.skel-dark {
-    background: linear-gradient(
-        90deg,
-        rgba(247, 245, 238, 0.10) 20%,
-        rgba(247, 245, 238, 0.24) 50%,
-        rgba(247, 245, 238, 0.10) 80%
-    );
-    background-size: 200% 100%;
-    animation: botaniqShimmer 1.45s ease-in-out infinite;
-    border-radius: 8px;
-}
-.skel-viewport {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    border-radius: 18px;
-    overflow: hidden;
-    border: 1.5px solid rgba(45, 90, 63, 0.25);
-    margin-bottom: 0.9rem;
-}
-.skel-laser {
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #2D5A3F, #D97706, #2D5A3F, transparent);
-    box-shadow: 0 0 12px rgba(45, 90, 63, 0.65);
-    animation: laserScan 2s ease-in-out infinite;
-}
+.botaniq-nav { position: sticky; top: 0; z-index: 40; background: rgba(247,245,238,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding: 0.8rem 0.25rem; margin-bottom: 1.35rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; }
+.nav-brand { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
+.nav-logo { width: 38px; height: 38px; border-radius: 12px; background: var(--forest); color: var(--paper); display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(22,48,32,0.16); }
+.nav-title { font-family: var(--font-serif) !important; font-weight: 600; font-size: 1.32rem; letter-spacing: -0.02em; color: var(--forest); }
+.nav-sub { font-family: var(--font-mono) !important; font-size: 0.7rem; color: var(--muted); border-left: 1px solid var(--line-strong); padding-left: 0.7rem; margin-left: 0.3rem; }
+.nav-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+.engine-pill { display: inline-flex; align-items: center; gap: 0.48rem; padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--cream); border: 1px solid var(--line); font-family: var(--font-mono) !important; font-size: 0.71rem; color: var(--forest); font-weight: 500; white-space: nowrap; }
+.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; display: inline-block; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(5,150,105,0.18); }
 
-/* ---------- Top Sticky Navigation Bar ---------- */
-.botaniq-nav {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    background: rgba(247, 245, 238, 0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-    padding: 0.85rem 0.25rem;
-    margin-bottom: 1.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-.nav-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
-.nav-logo {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: var(--forest);
-    color: var(--paper);
-    display: grid;
-    place-items: center;
-    box-shadow: 0 2px 6px rgba(22, 48, 32, 0.18);
-    flex-shrink: 0;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.nav-brand:hover .nav-logo {
-    transform: rotate(-6deg) scale(1.05);
-}
-.nav-title {
-    font-family: var(--font-serif) !important;
-    font-weight: 600;
-    font-size: 1.32rem;
-    letter-spacing: -0.02em;
-    color: var(--forest);
-}
-.nav-sub {
-    font-family: var(--font-mono) !important;
-    font-size: 0.7rem;
-    color: var(--muted);
-    border-left: 1px solid var(--line-strong);
-    padding-left: 0.7rem;
-    margin-left: 0.3rem;
-}
-.nav-pills {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-}
-.engine-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.42rem 0.95rem;
-    border-radius: 999px;
-    background: var(--cream);
-    border: 1px solid var(--line-strong);
-    font-family: var(--font-mono) !important;
-    font-size: 0.72rem;
-    color: var(--forest);
-    font-weight: 500;
-}
-.pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #059669;
-    display: inline-block;
-    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
-}
-
-/* ---------- Editorial Header ---------- */
-.editorial-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: 2rem;
-    align-items: end;
-    padding-bottom: 1.85rem;
-}
-.hero-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.95rem;
-    border-radius: 999px;
-    background: var(--cream);
-    border: 1px solid var(--line-strong);
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: var(--forest);
-    margin-bottom: 1rem;
-}
+.editorial-hero { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.75rem; align-items: end; padding: 1.45rem 1.65rem 1.65rem; margin-bottom: 1.35rem; background: var(--cream); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 1px 3px rgba(22,48,32,0.04); }
+.hero-chip { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.38rem 0.9rem; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); font-size: 0.73rem; font-weight: 500; color: var(--forest); margin-bottom: 0.95rem; max-width: 100%; flex-wrap: wrap; line-height: 1.35; }
 .hero-chip svg { color: var(--citrus); flex-shrink: 0; }
-.editorial-hero h1 {
-    font-family: var(--font-serif) !important;
-    font-size: clamp(2.1rem, 3.8vw, 3.35rem);
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 1.08;
-    color: var(--forest);
-    margin: 0;
-}
-.editorial-hero h1 .italic-moss {
-    font-style: italic;
-    font-weight: 400;
-    color: var(--moss);
-}
-.editorial-desc {
-    font-size: 0.93rem;
-    line-height: 1.65;
-    color: var(--muted);
-    margin: 0 0 0.25rem;
-}
+.editorial-hero h1 { font-family: var(--font-serif) !important; font-size: clamp(1.75rem, 3.4vw, 3.05rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.1; color: var(--forest); margin: 0; }
+.editorial-hero h1 .italic-moss { font-style: italic; font-weight: 400; color: var(--moss); }
+.editorial-desc { font-size: 0.92rem; line-height: 1.65; color: var(--muted); margin: 0 0 0.2rem; }
 
-/* ---------- Kartu Bento Kiri (Cream) & Kanan (Paper) ---------- */
-.st-key-left_lab_card {
-    background: rgba(239, 236, 226, 0.76) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 24px !important;
-    padding: 1.35rem 1.4rem 1.5rem !important;
-    box-shadow: 0 2px 8px rgba(24, 26, 23, 0.04) !important;
-    overflow: hidden;
-}
-.st-key-right_report_card {
-    background: var(--paper) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 24px !important;
-    padding: 1.65rem 1.75rem !important;
-    box-shadow: 0 2px 8px rgba(24, 26, 23, 0.04) !important;
-    overflow: hidden;
-}
+.st-key-left_lab_card { background: var(--cream) !important; border: 1px solid var(--line) !important; border-radius: 24px !important; padding: 1.35rem 1.4rem 1.5rem !important; overflow: hidden; box-shadow: 0 1px 4px rgba(22,48,32,0.04); }
+.st-key-right_report_card { background: var(--paper) !important; border: 1px solid var(--line) !important; border-radius: 24px !important; padding: 1.55rem 1.65rem !important; overflow: hidden; box-shadow: 0 1px 4px rgba(22,48,32,0.04); }
 
-/* Header Viewport Kiri */
-.vp-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65rem;
-    margin-bottom: 0.85rem;
-}
-.vp-label {
-    font-family: var(--font-mono) !important;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-}
-.vp-badge {
-    font-family: var(--font-mono) !important;
-    font-size: 0.71rem;
-    padding: 0.28rem 0.8rem;
-    border-radius: 999px;
-    background: var(--paper);
-    border: 1px solid var(--line-strong);
-    color: var(--ink);
-    white-space: nowrap;
-}
+.vp-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.65rem; margin-bottom: 0.85rem; }
+.vp-label { font-family: var(--font-mono) !important; font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: inline-flex; align-items: center; gap: 0.42rem; }
+.vp-badge { font-family: var(--font-mono) !important; font-size: 0.7rem; padding: 0.26rem 0.78rem; border-radius: 999px; background: var(--paper); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
 
-/* Viewfinder Reticle Frame */
-.viewport-frame {
-    position: relative;
-    width: 100%;
-    border-radius: 18px;
-    overflow: hidden;
-    background: rgba(24, 26, 23, 0.04);
-    border: 1.5px dashed rgba(24, 26, 23, 0.24);
-    margin-bottom: 0.9rem;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
-}
-.viewport-frame:hover {
-    border-color: var(--moss);
-    box-shadow: 0 10px 24px -10px rgba(22, 48, 32, 0.18);
-}
-.viewport-frame img {
-    width: 100%;
-    max-height: 360px;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.viewport-frame:hover img {
-    transform: scale(1.015);
-}
-.viewport-empty {
-    aspect-ratio: 4 / 3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 2rem 1.5rem;
-    background: radial-gradient(circle at 50% 35%, rgba(45, 90, 63, 0.08), transparent 70%);
-}
-.viewport-empty-icon {
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
-    background: var(--forest);
-    color: var(--paper);
-    display: grid;
-    place-items: center;
-    margin-bottom: 0.85rem;
-}
-.viewport-empty h4 {
-    font-family: var(--font-serif) !important;
-    font-size: 1.15rem;
-    font-weight: 500;
-    color: var(--forest);
-    margin: 0 0 0.35rem;
-}
-.viewport-empty p {
-    font-size: 0.8rem;
-    color: var(--muted);
-    max-width: 32ch;
-    margin: 0;
-    line-height: 1.5;
-}
-.reticle-overlay {
-    position: absolute;
-    inset: 12px;
-    pointer-events: none;
-    border: 1px solid rgba(247, 245, 238, 0.45);
-    border-radius: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 10px;
-}
-.reticle-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.4rem;
-}
+.viewport-frame { position: relative; width: 100%; border-radius: 18px; overflow: hidden; background: rgba(24,26,23,0.04); border: 1.5px dashed rgba(24,26,23,0.24); margin-bottom: 0.95rem; transition: border-color 0.25s ease; }
+.viewport-frame:hover { border-color: var(--brand-2); }
+.viewport-frame img { width: 100%; max-height: 360px; object-fit: cover; display: block; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.viewport-empty { aspect-ratio: 4/3; min-height: 275px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3.1rem 1.5rem; background: radial-gradient(circle at 50% 42%, rgba(45,90,63,0.08), transparent 72%); }
+.viewport-empty-icon { width: 52px; height: 52px; border-radius: 15px; background: var(--forest); color: var(--paper); display: grid; place-items: center; margin-bottom: 0.8rem; box-shadow: 0 4px 12px rgba(22,48,32,0.16); }
+.viewport-empty h4 { font-family: var(--font-serif) !important; font-size: 1.15rem; font-weight: 500; color: var(--forest); margin: 0 0 0.35rem; }
+.viewport-empty p { font-size: 0.8rem; color: var(--muted); max-width: 30ch; margin: 0; line-height: 1.5; }
+.reticle-overlay { position: absolute; inset: 12px; pointer-events: none; border: 1px solid rgba(247,245,238,0.45); border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; }
+.reticle-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.4rem; }
 .reticle-row.bottom { align-items: flex-end; }
-.corner-tl { width: 14px; height: 14px; border-top: 2px solid rgba(247, 245, 238, 0.9); border-left: 2px solid rgba(247, 245, 238, 0.9); border-top-left-radius: 4px; flex-shrink: 0; }
-.corner-tr { width: 14px; height: 14px; border-top: 2px solid rgba(247, 245, 238, 0.9); border-right: 2px solid rgba(247, 245, 238, 0.9); border-top-right-radius: 4px; flex-shrink: 0; }
-.corner-bl { width: 14px; height: 14px; border-bottom: 2px solid rgba(247, 245, 238, 0.9); border-left: 2px solid rgba(247, 245, 238, 0.9); border-bottom-left-radius: 4px; flex-shrink: 0; }
-.corner-br { width: 14px; height: 14px; border-bottom: 2px solid rgba(247, 245, 238, 0.9); border-right: 2px solid rgba(247, 245, 238, 0.9); border-bottom-right-radius: 4px; flex-shrink: 0; }
-.reticle-pill {
-    font-family: var(--font-mono) !important;
-    font-size: 0.62rem;
-    background: rgba(24, 26, 23, 0.8);
-    color: var(--paper);
-    padding: 0.25rem 0.65rem;
-    border-radius: 7px;
-    backdrop-filter: blur(4px);
-    text-align: center;
-}
-.reticle-hint {
-    font-family: var(--font-mono) !important;
-    font-size: 0.62rem;
-    background: rgba(24, 26, 23, 0.58);
-    color: var(--paper);
-    padding: 0.22rem 0.6rem;
-    border-radius: 7px;
-}
+.corner-tl { width: 14px; height: 14px; border-top: 2px solid rgba(247,245,238,0.9); border-left: 2px solid rgba(247,245,238,0.9); border-top-left-radius: 4px; flex-shrink: 0; }
+.corner-tr { width: 14px; height: 14px; border-top: 2px solid rgba(247,245,238,0.9); border-right: 2px solid rgba(247,245,238,0.9); border-top-right-radius: 4px; flex-shrink: 0; }
+.corner-bl { width: 14px; height: 14px; border-bottom: 2px solid rgba(247,245,238,0.9); border-left: 2px solid rgba(247,245,238,0.9); border-bottom-left-radius: 4px; flex-shrink: 0; }
+.corner-br { width: 14px; height: 14px; border-bottom: 2px solid rgba(247,245,238,0.9); border-right: 2px solid rgba(247,245,238,0.9); border-bottom-right-radius: 4px; flex-shrink: 0; }
+.reticle-pill { font-family: var(--font-mono) !important; font-size: 0.62rem; background: rgba(24,26,23,0.8); color: var(--paper); padding: 0.25rem 0.65rem; border-radius: 7px; backdrop-filter: blur(4px); text-align: center; }
+.reticle-hint { font-family: var(--font-mono) !important; font-size: 0.62rem; background: rgba(24,26,23,0.58); color: var(--paper); padding: 0.22rem 0.6rem; border-radius: 7px; }
 
-/* ---------- Card Hover System (Efek Interaktif Semua Kartu) ---------- */
-.kernel-panel,
-.bento-box,
-.tele-card,
-.hist-box,
-.rec-box,
-.arch-card,
-.contoh-card,
-[data-testid="stMetric"] {
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.26s ease,
-                border-color 0.26s ease,
-                background-color 0.26s ease !important;
-}
-.kernel-panel:hover,
-.bento-box:hover,
-.tele-card:hover,
-.hist-box:hover,
-.arch-card:hover,
-.contoh-card:hover,
-[data-testid="stMetric"]:hover {
-    transform: translateY(-3px);
-    border-color: rgba(45, 90, 63, 0.42) !important;
-    box-shadow: 0 12px 26px -8px rgba(22, 48, 32, 0.13) !important;
-    background-color: var(--surface) !important;
-}
-.rec-box:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 28px -8px rgba(22, 48, 32, 0.32) !important;
-}
+.info-guide-box { background: var(--paper); border: 1px solid var(--line); border-left: 3.5px solid var(--moss); border-radius: 13px; padding: 0.72rem 0.9rem; margin: 0.45rem 0 0.75rem; }
+.info-guide-head { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; }
+.info-guide-title { font-family: var(--font-mono) !important; font-size: 0.69rem; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.03em; }
+.info-guide-tag { font-family: var(--font-mono) !important; font-size: 0.62rem; padding: 0.12rem 0.5rem; border-radius: 999px; background: var(--cream); border: 1px solid var(--line); color: var(--muted); }
+.info-guide-text { font-size: 0.74rem; line-height: 1.5; color: var(--ink); margin: 0; }
+.info-guide-use { font-size: 0.71rem; line-height: 1.45; color: var(--muted); margin-top: 0.25rem; display: block; }
 
-/* Sub-panel Putih di Kolom Kiri (Pipeline & Kernel Matrix) */
-.kernel-panel {
-    background: var(--paper);
-    border: 1px solid var(--line-strong);
-    border-radius: 16px;
-    padding: 0.95rem 1.05rem;
-    margin-top: 0.7rem;
-    overflow: hidden;
-}
-.kernel-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.65rem;
-}
-.kernel-head-title {
-    font-family: var(--font-mono) !important;
-    font-size: 0.68rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--forest);
-}
-.kernel-head-dim {
-    font-family: var(--font-mono) !important;
-    font-size: 0.66rem;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    background: var(--cream);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    white-space: nowrap;
-}
-.kernel-body {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.85rem;
-}
-.kernel-matrix-box {
-    font-family: var(--font-mono) !important;
-    font-size: 0.64rem;
-    line-height: 1.4;
-    background: var(--cream);
-    border: 1px solid var(--line-strong);
-    color: var(--forest);
-    padding: 0.55rem 0.7rem;
-    border-radius: 10px;
-    white-space: pre;
-    flex-shrink: 0;
-}
-.kernel-desc-title {
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 0.22rem;
-}
-.kernel-desc-text {
-    font-size: 0.72rem;
-    line-height: 1.48;
-    color: var(--muted);
-}
+.kernel-panel, .bento-box, .tele-card, .hist-box, .rec-box, .arch-card, .contoh-card, [data-testid="stMetric"] { transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, background-color 0.26s ease !important; }
+.kernel-panel:hover, .bento-box:hover, .tele-card:hover, .hist-box:hover, .arch-card:hover, .contoh-card:hover, [data-testid="stMetric"]:hover { transform: translateY(-3px); border-color: var(--brand-2) !important; background-color: var(--surface) !important; }
+.kernel-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 0.95rem 1.05rem; margin-top: 0.65rem; margin-bottom: 0.65rem; overflow: hidden; }
+.kernel-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem; }
+.kernel-head-title { font-family: var(--font-mono) !important; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--forest); }
+.kernel-head-dim { font-family: var(--font-mono) !important; font-size: 0.66rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--cream); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.kernel-body { display: flex; align-items: flex-start; gap: 0.85rem; }
+.kernel-matrix-box { font-family: var(--font-mono) !important; font-size: 0.64rem; line-height: 1.4; background: var(--cream); border: 1px solid var(--line); color: var(--forest); padding: 0.55rem 0.7rem; border-radius: 10px; white-space: pre; flex-shrink: 0; }
+.kernel-desc-title { font-size: 0.76rem; font-weight: 600; color: var(--ink); margin-bottom: 0.22rem; }
+.kernel-desc-text { font-size: 0.72rem; line-height: 1.48; color: var(--muted); }
 
-/* ---------- Widget Streamlit & Button Animations ---------- */
-.st-key-left_lab_card [data-testid="stWidgetLabel"] p {
-    font-family: var(--font-mono) !important;
-    font-size: 0.7rem !important;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--forest) !important;
-    font-weight: 600 !important;
-    margin-bottom: 0.35rem !important;
-}
-
-/* Segmented Control (Pills) dengan batas & padding anti-offside */
-[data-testid="stButtonGroup"] {
-    gap: 0.45rem !important;
-    flex-wrap: wrap !important;
-}
-[data-testid="stButtonGroup"] button {
-    border-radius: 11px !important;
-    border: 1px solid var(--line-strong) !important;
-    background: var(--paper) !important;
-    color: var(--ink) !important;
-    font-size: 0.77rem !important;
-    font-weight: 500 !important;
-    padding: 0.46rem 0.9rem !important;
-    margin: 0 !important;
-    box-shadow: 0 1px 2px rgba(24, 26, 23, 0.03) !important;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.22s ease,
-                border-color 0.22s ease,
-                box-shadow 0.22s ease !important;
-}
-[data-testid="stButtonGroup"] button p {
-    margin: 0 !important;
-    padding: 0 0.1rem !important;
-    line-height: 1.3 !important;
-}
-[data-testid="stButtonGroup"] button:hover {
-    background: var(--surface) !important;
-    border-color: var(--moss) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px -4px rgba(22, 48, 32, 0.14) !important;
-}
-[data-testid="stButtonGroup"] button:active {
-    transform: translateY(0) scale(0.97) !important;
-}
+.st-key-left_lab_card [data-testid="stWidgetLabel"] p { font-family: var(--font-mono) !important; font-size: 0.7rem !important; text-transform: uppercase; letter-spacing: 0.04em; color: var(--forest) !important; font-weight: 600 !important; margin-bottom: 0.35rem !important; }
+[data-testid="stButtonGroup"] { gap: 0.45rem !important; flex-wrap: wrap !important; }
+[data-testid="stButtonGroup"] button { border-radius: 12px !important; border: 1px solid var(--line) !important; background: var(--paper) !important; color: var(--ink) !important; font-size: 0.77rem !important; font-weight: 500 !important; padding: 0.46rem 0.9rem !important; margin: 0 !important; }
+[data-testid="stButtonGroup"] button p { margin: 0 !important; padding: 0 0.1rem !important; line-height: 1.3 !important; }
+[data-testid="stButtonGroup"] button:hover { background: var(--surface) !important; border-color: var(--brand-2) !important; }
 [data-testid="stButtonGroup"] button[aria-checked="true"],
 [data-testid="stButtonGroup"] button[aria-pressed="true"],
-[data-testid="stButtonGroup"] button[data-selected] {
-    background: var(--forest) !important;
-    color: var(--paper) !important;
-    border-color: var(--forest) !important;
-    box-shadow: 0 6px 14px -4px rgba(22, 48, 32, 0.28) !important;
-}
+[data-testid="stButtonGroup"] button[data-selected] { background: var(--forest) !important; color: #FFFFFF !important; border-color: var(--forest) !important; }
 [data-testid="stButtonGroup"] button[aria-checked="true"] p,
 [data-testid="stButtonGroup"] button[aria-pressed="true"] p,
-[data-testid="stButtonGroup"] button[data-selected] p {
-    color: var(--paper) !important;
-}
+[data-testid="stButtonGroup"] button[data-selected] p { color: #FFFFFF !important; }
 
-/* File Uploader & Primary Buttons + Animasi Hover/Sheen/Press */
-[data-testid="stFileUploaderDropzone"] {
-    background: var(--paper) !important;
-    border: 1.5px dashed rgba(24, 26, 23, 0.25) !important;
-    border-radius: 14px !important;
-    padding: 0.95rem !important;
-    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease !important;
-}
-[data-testid="stFileUploaderDropzone"]:hover {
-    border-color: var(--forest) !important;
-    background: var(--surface) !important;
-}
-[data-testid="stFileUploaderDropzone"] button,
-[data-testid="stDownloadButton"] button,
-[data-testid="stCameraInput"] button {
-    position: relative;
-    overflow: hidden;
-    background: var(--forest) !important;
-    color: var(--paper) !important;
-    border: 1px solid var(--forest) !important;
-    border-radius: 12px !important;
-    font-size: 0.78rem !important;
-    font-weight: 600 !important;
-    padding: 0.52rem 1.15rem !important;
-    box-shadow: 0 4px 12px -3px rgba(22, 48, 32, 0.24) !important;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.22s ease,
-                box-shadow 0.22s ease !important;
-}
-[data-testid="stFileUploaderDropzone"] button p,
-[data-testid="stDownloadButton"] button p,
-[data-testid="stCameraInput"] button p {
-    color: var(--paper) !important;
-    margin: 0 !important;
-}
-[data-testid="stFileUploaderDropzone"] button::after,
-[data-testid="stDownloadButton"] button::after,
-[data-testid="stCameraInput"] button::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -120%;
-    width: 60%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-    transform: skewX(-20deg);
-    transition: left 0.55s ease;
-    pointer-events: none;
-}
-[data-testid="stFileUploaderDropzone"] button:hover::after,
-[data-testid="stDownloadButton"] button:hover::after,
-[data-testid="stCameraInput"] button:hover::after {
-    left: 140%;
-}
-[data-testid="stFileUploaderDropzone"] button:hover,
-[data-testid="stDownloadButton"] button:hover,
-[data-testid="stCameraInput"] button:hover {
-    background: var(--moss) !important;
-    border-color: var(--moss) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px -5px rgba(22, 48, 32, 0.32) !important;
-}
-[data-testid="stFileUploaderDropzone"] button:active,
-[data-testid="stDownloadButton"] button:active,
-[data-testid="stCameraInput"] button:active {
-    transform: translateY(0) scale(0.97) !important;
-}
+[data-testid="stFileUploaderDropzone"] { background: #F3F1E9 !important; border: 1.5px dashed var(--line) !important; border-radius: 16px !important; padding: 0.95rem !important; }
+.stButton button, [data-testid="stBaseButton-primary"], [data-testid="stFileUploaderDropzone"] button, [data-testid="stDownloadButton"] button, [data-testid="stCameraInput"] button { background: var(--forest) !important; color: #FFFFFF !important; border: 1px solid var(--forest) !important; border-radius: 12px !important; font-size: 0.78rem !important; font-weight: 600 !important; padding: 0.52rem 1.15rem !important; }
+.stButton button p, [data-testid="stFileUploaderDropzone"] button p, [data-testid="stDownloadButton"] button p, [data-testid="stCameraInput"] button p { color: #FFFFFF !important; margin: 0 !important; }
 
-[data-testid="stExpander"] details {
-    background: var(--paper) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 13px !important;
-    padding: 0.15rem 0.35rem !important;
-}
-[data-testid="stExpander"] summary {
-    font-size: 0.77rem !important;
-    font-weight: 600 !important;
-    color: var(--forest) !important;
-    padding: 0.45rem 0.55rem !important;
-}
+[data-testid="stExpander"] details { background: var(--paper) !important; border: 1px solid var(--line) !important; border-radius: 13px !important; padding: 0.15rem 0.35rem !important; margin-bottom: 0.5rem !important; }
+[data-testid="stExpander"] summary { font-size: 0.76rem !important; font-weight: 600 !important; color: var(--forest) !important; padding: 0.42rem 0.55rem !important; }
 
-/* ---------- Panel Laporan Diagnostik (Kolom Kanan) ---------- */
-.report-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--line);
-}
-.report-category {
-    font-family: var(--font-mono) !important;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin-bottom: 0.35rem;
-}
-.report-title {
-    font-family: var(--font-serif) !important;
-    font-size: clamp(1.75rem, 2.6vw, 2.35rem);
-    font-weight: 600;
-    color: var(--forest);
-    letter-spacing: -0.02em;
-    line-height: 1.12;
-    margin: 0;
-}
-.status-pill {
-    padding: 0.6rem 1.05rem;
-    border-radius: 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    flex-shrink: 0;
-}
-.status-fresh {
-    background: rgba(22, 48, 32, 0.08);
-    border: 1px solid rgba(45, 90, 63, 0.28);
-    color: var(--forest);
-}
-.status-warn {
-    background: rgba(217, 119, 6, 0.12);
-    border: 1px solid rgba(217, 119, 6, 0.32);
-    color: #92400E;
-}
-.status-rotten {
-    background: rgba(200, 75, 49, 0.12);
-    border: 1px solid rgba(200, 75, 49, 0.32);
-    color: #8A2C17;
-}
-.status-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
+.report-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.report-category { font-family: var(--font-mono) !important; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.35rem; }
+.report-title { font-family: var(--font-serif) !important; font-size: clamp(1.75rem, 2.6vw, 2.35rem); font-weight: 600; color: var(--forest); letter-spacing: -0.02em; line-height: 1.12; margin: 0; }
+.status-pill { padding: 0.6rem 1.05rem; border-radius: 16px; display: inline-flex; align-items: center; gap: 0.65rem; flex-shrink: 0; }
+.status-fresh { background: #E4EFE6; border: 1px solid #C9DECF; color: #2E6F40; }
+.status-warn { background: #F4E4DA; border: 1px solid #E8CDB8; color: #9A4A24; }
+.status-rotten { background: #F4E4DA; border: 1px solid #E8CDB8; color: #C85A32; }
+.status-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .dot-fresh { background: #059669; }
 .dot-warn { background: var(--citrus); }
 .dot-rotten { background: var(--clay); }
-.status-label {
-    display: block;
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-}
-.status-conf {
-    display: block;
-    font-family: var(--font-mono) !important;
-    font-size: 0.67rem;
-    opacity: 0.85;
-}
+.status-label { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.status-conf { display: block; font-family: var(--font-mono) !important; font-size: 0.67rem; opacity: 0.85; }
 
-/* 3 Core Metrics Bento Row */
-.bento-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--line);
-}
-.bento-box {
-    background: var(--cream-soft);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 1rem 1.1rem;
-    overflow: hidden;
-}
-.bento-box-label {
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: var(--muted);
-    margin-bottom: 0.45rem;
-}
-.bento-box-val {
-    font-family: var(--font-serif) !important;
-    font-size: 1.7rem;
-    font-weight: 600;
-    color: var(--forest);
-    line-height: 1.15;
-    word-break: break-word;
-}
-.bento-box-val small {
-    font-family: var(--font-mono) !important;
-    font-size: 0.74rem;
-    font-weight: 400;
-    color: var(--muted);
-}
-.bento-box-sub {
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-top: 0.42rem;
-    line-height: 1.38;
-}
-.progress-track {
-    width: 100%;
-    height: 6px;
-    background: rgba(24, 26, 23, 0.1);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 0.65rem;
-}
-.progress-fill {
-    height: 100%;
-    background: var(--forest);
-    border-radius: 999px;
-}
+.bento-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+.bento-box { background: var(--cream); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem; overflow: hidden; }
+.bento-box-label { font-size: 0.74rem; font-weight: 500; color: var(--muted); margin-bottom: 0.45rem; }
+.bento-box-val { font-family: var(--font-serif) !important; font-size: 1.7rem; font-weight: 600; color: var(--forest); line-height: 1.15; word-break: break-word; }
+.bento-box-val small { font-family: var(--font-mono) !important; font-size: 0.74rem; font-weight: 400; color: var(--muted); }
+.bento-box-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.42rem; line-height: 1.38; }
+.progress-track { width: 100%; height: 6px; background: rgba(24,26,23,0.1); border-radius: 999px; overflow: hidden; margin-top: 0.65rem; }
+.progress-fill { height: 100%; background: var(--forest); border-radius: 999px; }
 
-/* Telemetri Matriks Piksel 4-Grid */
-.telemetry-section {
-    padding: 1.2rem 0;
-    border-bottom: 1px solid var(--line);
-}
-.telemetry-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.75rem;
-}
-.telemetry-title {
-    font-family: var(--font-mono) !important;
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink);
-}
-.telemetry-res {
-    font-family: var(--font-mono) !important;
-    font-size: 0.68rem;
-    color: var(--muted);
-}
-.telemetry-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.7rem;
-}
-.tele-card {
-    background: var(--paper);
-    border: 1px solid var(--line-strong);
-    border-radius: 14px;
-    padding: 0.78rem 0.85rem;
-    overflow: hidden;
-}
-.tele-code {
-    font-family: var(--font-mono) !important;
-    font-size: 0.61rem;
-    text-transform: uppercase;
-    color: var(--muted);
-    display: block;
-}
-.tele-val {
-    font-family: var(--font-mono) !important;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--forest);
-    margin-top: 0.28rem;
-    display: block;
-    word-break: break-word;
-}
-.tele-note {
-    font-size: 0.69rem;
-    color: var(--muted);
-    margin-top: 0.18rem;
-    display: block;
-    line-height: 1.35;
-}
-.hist-box {
-    margin-top: 0.8rem;
-    background: rgba(239, 236, 226, 0.55);
-    border: 1px solid var(--line-strong);
-    border-radius: 14px;
-    padding: 0.8rem 0.9rem;
-    overflow: hidden;
-}
-.hist-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.4rem;
-    font-family: var(--font-mono) !important;
-    font-size: 0.67rem;
-    color: var(--muted);
-    margin-bottom: 0.45rem;
-}
+.telemetry-section { padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+.telemetry-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; }
+.telemetry-title { font-family: var(--font-mono) !important; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); }
+.telemetry-res { font-family: var(--font-mono) !important; font-size: 0.68rem; color: var(--muted); }
+.telemetry-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.tele-card { background: #F3F1E9; border: 1px solid var(--line); border-radius: 14px; padding: 0.78rem 0.85rem; overflow: hidden; }
+.tele-code { font-family: var(--font-mono) !important; font-size: 0.61rem; text-transform: uppercase; color: var(--muted); display: block; }
+.tele-val { font-family: var(--font-mono) !important; font-size: 0.8rem; font-weight: 600; color: var(--forest); margin-top: 0.28rem; display: block; word-break: break-word; }
+.tele-note { font-size: 0.69rem; color: var(--muted); margin-top: 0.18rem; display: block; line-height: 1.35; }
+.hist-box { margin-top: 0.8rem; background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 0.9rem; overflow: hidden; }
+.hist-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; font-family: var(--font-mono) !important; font-size: 0.67rem; color: var(--muted); margin-bottom: 0.45rem; }
 
-/* Parameter Morfologi Bars */
-.param-section {
-    padding: 1.2rem 0;
-}
-.param-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.85rem;
-}
-.param-head h4 {
-    font-family: var(--font-mono) !important;
-    font-size: 0.74rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--ink);
-    margin: 0;
-}
+.param-section { padding: 1.2rem 0; }
+.param-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.85rem; }
+.param-head h4 { font-family: var(--font-mono) !important; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); margin: 0; }
 .param-row { margin-bottom: 0.8rem; }
-.param-row:last-child { margin-bottom: 0; }
-.param-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 0.76rem;
-    margin-bottom: 0.28rem;
-}
+.param-top { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.76rem; margin-bottom: 0.28rem; }
 .param-top span:first-child { font-weight: 500; color: var(--ink); }
 .param-top span:last-child { font-family: var(--font-mono) !important; font-weight: 600; color: var(--forest); flex-shrink: 0; }
-.param-bar {
-    width: 100%;
-    height: 7px;
-    background: rgba(24, 26, 23, 0.09);
-    border-radius: 999px;
-    overflow: hidden;
-}
-.param-fill {
-    height: 100%;
-    background: var(--moss);
-    border-radius: 999px;
-}
-.param-note {
-    font-size: 0.7rem;
-    color: var(--muted);
-    margin-top: 0.22rem;
-    display: block;
-    line-height: 1.4;
-}
+.param-bar { width: 100%; height: 7px; background: rgba(24,26,23,0.09); border-radius: 999px; overflow: hidden; }
+.param-fill { height: 100%; background: var(--moss); border-radius: 999px; }
+.param-note { font-size: 0.7rem; color: var(--muted); margin-top: 0.22rem; display: block; line-height: 1.4; }
 
-/* Kotak Rekomendasi Hijau Forest */
-.rec-box {
-    background: var(--forest);
-    color: var(--paper);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
-    padding: 1.25rem 1.4rem;
-    display: flex;
-    gap: 1rem;
-    align-items: flex-start;
-    margin-top: 0.45rem;
-}
-.rec-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: rgba(247, 245, 238, 0.12);
-    color: #FCD34D;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-}
-.rec-title {
-    font-family: var(--font-serif) !important;
-    font-size: 1.05rem;
-    font-weight: 500;
-    color: var(--paper);
-    margin: 0 0 0.32rem;
-}
-.rec-text {
-    font-size: 0.82rem;
-    line-height: 1.55;
-    color: rgba(247, 245, 238, 0.88);
-    margin: 0;
-}
-.rec-top3 {
-    margin-top: 0.65rem;
-    padding-top: 0.58rem;
-    border-top: 1px solid rgba(247, 245, 238, 0.15);
-    font-family: var(--font-mono) !important;
-    font-size: 0.69rem;
-    line-height: 1.45;
-    color: rgba(247, 245, 238, 0.8);
-}
+.rec-box { background: #163020 !important; color: #F7F5EE !important; border: 1px solid #2E6F40 !important; border-radius: 18px !important; padding: 1.25rem 1.4rem; display: flex; gap: 1rem; align-items: flex-start; margin-top: 0.45rem; }
+.rec-box .rec-icon { width: 38px; height: 38px; border-radius: 11px; background: #F4E4DA !important; color: #C85A32 !important; border: 1px solid #DCD7C9 !important; display: grid; place-items: center; flex-shrink: 0; }
+.rec-box .rec-title { font-family: var(--font-serif) !important; font-size: 1.05rem; font-weight: 700 !important; color: #F7F5EE !important; margin: 0 0 0.32rem; }
+.rec-box .rec-text { font-size: 0.82rem; line-height: 1.58; color: #EFECE2 !important; margin: 0; }
+.rec-box .rec-top3 { margin-top: 0.65rem; padding-top: 0.58rem; border-top: 1px solid rgba(247,245,238,0.25) !important; font-family: var(--font-mono) !important; font-size: 0.69rem; line-height: 1.45; color: #EFECE2 !important; }
+.warn-banner { background: #F4E4DA; border: 1px solid #E8CDB8; color: #78350F; border-radius: 14px; padding: 0.78rem 1rem; font-size: 0.78rem; line-height: 1.45; margin-bottom: 1rem; }
 
-/* Alert Peringatan Ambang */
-.warn-banner {
-    background: rgba(217, 119, 6, 0.11);
-    border: 1px solid rgba(217, 119, 6, 0.32);
-    color: #78350F;
-    border-radius: 14px;
-    padding: 0.78rem 1rem;
-    font-size: 0.78rem;
-    line-height: 1.45;
-    margin-bottom: 1rem;
-}
+.arch-section { margin-top: 2.6rem; padding-top: 2.2rem; border-top: 1px solid var(--line); }
+.arch-kicker { font-family: var(--font-mono) !important; font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--citrus); display: block; margin-bottom: 0.35rem; }
+.arch-title { font-family: var(--font-serif) !important; font-size: clamp(1.55rem, 2.5vw, 2.15rem); font-weight: 500; color: var(--forest); margin: 0 0 1.35rem; max-width: 28ch; line-height: 1.15; }
+.arch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.arch-card { background: #F3F1E9; border: 1px solid var(--line); border-radius: 20px; padding: 1.35rem; overflow: hidden; }
+.arch-badge { display: inline-flex; align-items: center; justify-content: center; padding: 0.34rem 0.72rem; border-radius: 10px; font-family: var(--font-mono) !important; font-size: 0.7rem; font-weight: 600; margin-bottom: 0.85rem; }
+.arch-card h4 { font-family: var(--font-serif) !important; font-size: 1.05rem; font-weight: 500; color: var(--forest); margin: 0 0 0.45rem; }
+.arch-card p { font-size: 0.77rem; line-height: 1.55; color: var(--muted); margin: 0; }
 
-/* ---------- Seksi Metodologi 4 Kolom ---------- */
-.arch-section {
-    margin-top: 2.6rem;
-    padding-top: 2.2rem;
-    border-top: 1px solid var(--line);
-}
-.arch-kicker {
-    font-family: var(--font-mono) !important;
-    font-size: 0.71rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--citrus);
-    display: block;
-    margin-bottom: 0.35rem;
-}
-.arch-title {
-    font-family: var(--font-serif) !important;
-    font-size: clamp(1.55rem, 2.5vw, 2.15rem);
-    font-weight: 500;
-    color: var(--forest);
-    margin: 0 0 1.35rem;
-    max-width: 28ch;
-    line-height: 1.15;
-}
-.arch-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-}
-.arch-card {
-    background: var(--cream-soft);
-    border: 1px solid var(--line-strong);
-    border-radius: 20px;
-    padding: 1.35rem;
-    overflow: hidden;
-}
-.arch-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.34rem 0.72rem;
-    border-radius: 10px;
-    font-family: var(--font-mono) !important;
-    font-size: 0.7rem;
-    font-weight: 600;
-    margin-bottom: 0.85rem;
-}
-.arch-card h4 {
-    font-family: var(--font-serif) !important;
-    font-size: 1.05rem;
-    font-weight: 500;
-    color: var(--forest);
-    margin: 0 0 0.45rem;
-}
-.arch-card p {
-    font-size: 0.77rem;
-    line-height: 1.55;
-    color: var(--muted);
-    margin: 0;
-}
-
-/* ---------- Contoh Dataset (Segar vs Busuk) ---------- */
-.contoh-section {
-    margin-top: 2.4rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--line);
-}
-.contoh-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-}
-.contoh-header h3 {
-    font-family: var(--font-serif) !important;
-    font-size: 1.65rem;
-    font-weight: 500;
-    color: var(--forest);
-    margin: 0.25rem 0 0;
-}
-.contoh-split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-}
-.contoh-col {
-    background: var(--cream-soft);
-    border: 1px solid var(--line-strong);
-    border-radius: 22px;
-    padding: 1.25rem;
-}
-.contoh-col h4 {
-    font-family: var(--font-serif) !important;
-    font-size: 1.05rem;
-    font-weight: 600;
-    margin: 0 0 0.9rem;
-}
+.contoh-section { margin-top: 2.4rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.contoh-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.25rem; }
+.contoh-header h3 { font-family: var(--font-serif) !important; font-size: 1.65rem; font-weight: 500; color: var(--forest); margin: 0.25rem 0 0; }
+.contoh-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.contoh-col { background: var(--cream); border: 1px solid var(--line); border-radius: 22px; padding: 1.25rem; }
+.contoh-col h4 { font-family: var(--font-serif) !important; font-size: 1.05rem; font-weight: 600; margin: 0 0 0.9rem; }
 .contoh-col-segar h4 { color: var(--forest); }
 .contoh-col-busuk h4 { color: var(--clay); }
-.contoh-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
-    gap: 0.8rem;
-}
-.contoh-card {
-    background: var(--paper);
-    border: 1px solid var(--line-strong);
-    border-radius: 14px;
-    padding: 0.65rem;
-    overflow: hidden;
-}
-.contoh-card img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 10px;
-    display: block;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.contoh-card:hover img {
-    transform: scale(1.04);
-}
-.contoh-nama {
-    font-weight: 600;
-    font-size: 0.8rem;
-    color: var(--ink);
-    margin: 0.5rem 0.1rem 0.3rem;
-}
-.contoh-tag {
-    display: inline-block;
-    font-family: var(--font-mono) !important;
-    font-size: 0.63rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-}
-.tag-segar { background: rgba(45, 90, 63, 0.12); color: var(--forest); }
-.tag-busuk { background: rgba(200, 75, 49, 0.12); color: var(--clay); }
+.contoh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 0.85rem; }
+.contoh-card { background: #F3F1E9; border: 1px solid var(--line); border-radius: 14px; padding: 0.65rem; overflow: hidden; }
+.contoh-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 10px; display: block; }
+.contoh-nama { font-weight: 600; font-size: 0.8rem; color: var(--ink); margin: 0.5rem 0.1rem 0.3rem; }
+.contoh-tag { display: inline-block; font-family: var(--font-mono) !important; font-size: 0.63rem; padding: 0.2rem 0.55rem; border-radius: 999px; }
+.tag-segar { background: #E4EFE6; color: #2E6F40; }
+.tag-busuk { background: #F4E4DA; color: #C85A32; }
 
-/* ---------- Tabs dengan Batas Jelas, Padding Lega & Animasi ---------- */
-[data-testid="stTabs"] [role="tablist"],
-[data-testid="stTabs"] [data-baseweb="tab-list"] {
-    background: var(--cream) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 16px !important;
-    padding: 0.45rem !important;
-    gap: 0.5rem !important;
-    flex-wrap: wrap !important;
-    box-shadow: inset 0 1px 2px rgba(24, 26, 23, 0.04);
-}
-[data-testid="stTabs"] [data-testid="stTab"],
-[data-testid="stTabs"] button[role="tab"] {
-    height: auto !important;
-    min-height: 40px !important;
-    padding: 0.55rem 1.2rem !important;
-    margin: 0 !important;
-    border-radius: 11px !important;
-    border: 1px solid rgba(24, 26, 23, 0.12) !important;
-    background: rgba(247, 245, 238, 0.72) !important;
-    color: var(--muted) !important;
-    font-size: 0.8rem !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.005em;
-    white-space: nowrap !important;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.22s ease,
-                color 0.22s ease,
-                border-color 0.22s ease,
-                box-shadow 0.22s ease !important;
-}
-[data-testid="stTabs"] [data-testid="stTab"] p,
-[data-testid="stTabs"] button[role="tab"] p {
-    margin: 0 !important;
-    padding: 0 0.12rem !important;
-    line-height: 1.35 !important;
-}
-[data-testid="stTabs"] [data-testid="stTab"]:hover,
-[data-testid="stTabs"] button[role="tab"]:hover {
-    background: var(--surface) !important;
-    color: var(--forest) !important;
-    border-color: var(--moss) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px -4px rgba(22, 48, 32, 0.13) !important;
-}
-[data-testid="stTabs"] [data-testid="stTab"]:active,
-[data-testid="stTabs"] button[role="tab"]:active {
-    transform: translateY(0) scale(0.97) !important;
-}
-[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"],
-[data-testid="stTabs"] [data-testid="stTab"][data-selected],
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-    background: var(--forest) !important;
-    color: var(--paper) !important;
-    border-color: var(--forest) !important;
-    box-shadow: 0 6px 15px -4px rgba(22, 48, 32, 0.28) !important;
-}
-[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] p,
-[data-testid="stTabs"] [data-testid="stTab"][data-selected] p,
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p {
-    color: var(--paper) !important;
-}
-[data-testid="stTabs"] [data-baseweb="tab-highlight"],
-[data-testid="stTabs"] .react-aria-SelectionIndicator {
-    display: none !important;
-}
-[data-testid="stTabs"] > div > div[role="tablist"] {
-    border-bottom: none !important;
-}
-[data-testid="stTabs"] [data-baseweb="tab-panel"] {
-    padding-top: 1.15rem !important;
-}
+[data-testid="stTabs"] [role="tablist"], [data-testid="stTabs"] [data-baseweb="tab-list"] { background: var(--cream) !important; border: 1px solid var(--line) !important; border-radius: 16px !important; padding: 0.45rem !important; gap: 0.5rem !important; flex-wrap: wrap !important; }
+[data-testid="stTabs"] [data-testid="stTab"], [data-testid="stTabs"] button[role="tab"] { height: auto !important; min-height: 40px !important; padding: 0.55rem 1.2rem !important; margin: 0 !important; border-radius: 11px !important; border: 1px solid var(--line) !important; background: var(--paper) !important; color: var(--muted) !important; font-size: 0.8rem !important; font-weight: 600 !important; white-space: nowrap !important; }
+[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"], [data-testid="stTabs"] button[role="tab"][aria-selected="true"] { background: var(--forest) !important; color: #FFFFFF !important; border-color: var(--forest) !important; }
+[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] p, [data-testid="stTabs"] button[role="tab"][aria-selected="true"] p { color: #FFFFFF !important; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"], [data-testid="stTabs"] .react-aria-SelectionIndicator { display: none !important; }
+[data-testid="stTabs"] > div > div[role="tablist"] { border-bottom: none !important; }
+[data-testid="stTabs"] [data-baseweb="tab-panel"] { padding-top: 1.15rem !important; }
 
-[data-testid="stMetric"] {
-    background: var(--cream-soft) !important;
-    border: 1px solid var(--line-strong) !important;
-    border-radius: 16px !important;
-    padding: 0.95rem 1.1rem !important;
-}
-[data-testid="stMetricValue"] {
-    font-family: var(--font-serif) !important;
-    color: var(--forest) !important;
-}
+[data-testid="stMetric"] { background: var(--cream) !important; border: 1px solid var(--line) !important; border-radius: 16px !important; padding: 0.95rem 1.1rem !important; }
+[data-testid="stMetricValue"] { font-family: var(--font-serif) !important; color: var(--forest) !important; }
 
-/* Footer Minimal */
-.botaniq-footer {
-    margin-top: 2.6rem;
-    padding-top: 1.35rem;
-    border-top: 1px solid var(--line);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-}
-.botaniq-footer strong {
-    font-family: var(--font-serif) !important;
-    font-size: 0.98rem;
-    color: var(--forest);
-}
+.botaniq-footer { margin-top: 2.6rem; padding-top: 1.35rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.75rem; color: var(--muted); }
+.botaniq-footer strong { font-family: var(--font-serif) !important; font-size: 0.98rem; color: var(--forest); }
 
-/* ---------- Responsif ---------- */
 @media (max-width: 960px) {
-    .editorial-hero { grid-template-columns: 1fr; gap: 1rem; }
-    .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .contoh-split { grid-template-columns: 1fr; }
+  .block-container { padding: 0.6rem 1rem 2.5rem !important; }
+  .editorial-hero { grid-template-columns: 1fr; gap: 0.95rem; padding: 1.2rem 1.25rem 1.35rem; border-radius: 20px; }
+  .telemetry-grid, .arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contoh-split { grid-template-columns: 1fr; }
+  .st-key-left_lab_card, .st-key-right_report_card { padding: 1.15rem 1.15rem 1.3rem !important; border-radius: 20px !important; }
 }
-@media (max-width: 600px) {
-    .bento-metrics { grid-template-columns: 1fr; }
-    .telemetry-grid { grid-template-columns: 1fr; }
-    .arch-grid { grid-template-columns: 1fr; }
-    .nav-sub { display: none; }
-    .kernel-body { flex-direction: column; }
+@media (max-width: 640px) {
+  .block-container { padding: 0.45rem 0.72rem 2.25rem !important; }
+  .botaniq-nav { padding: 0.65rem 0.1rem; margin-bottom: 1rem; gap: 0.55rem; }
+  .nav-title { font-size: 1.16rem; }
+  .nav-sub { display: none; }
+  .engine-pill { font-size: 0.64rem; padding: 0.34rem 0.72rem; }
+  .editorial-hero { padding: 1rem 1rem 1.15rem; margin-bottom: 1rem; border-radius: 18px; }
+  .editorial-hero h1 { font-size: 1.55rem; line-height: 1.15; }
+  .editorial-desc { font-size: 0.83rem; line-height: 1.55; }
+  .hero-chip { font-size: 0.66rem; padding: 0.32rem 0.72rem; margin-bottom: 0.75rem; }
+  .st-key-left_lab_card, .st-key-right_report_card { padding: 1rem 0.95rem 1.15rem !important; border-radius: 18px !important; }
+  .viewport-empty { min-height: 255px; padding: 3rem 1rem; }
+  .viewport-empty h4 { font-size: 1.05rem; }
+  .viewport-empty p { font-size: 0.76rem; }
+  .reticle-overlay { inset: 8px; padding: 8px; }
+  .reticle-pill, .reticle-hint { font-size: 0.58rem; padding: 0.2rem 0.52rem; }
+  [data-testid="stButtonGroup"] button { font-size: 0.74rem !important; padding: 0.48rem 0.78rem !important; min-height: 38px !important; }
+  .bento-metrics { grid-template-columns: 1fr; gap: 0.65rem; padding: 1rem 0; }
+  .bento-box { padding: 0.85rem 0.95rem; }
+  .bento-box-val { font-size: 1.48rem; }
+  .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .tele-card { padding: 0.7rem 0.72rem; }
+  .arch-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+  .kernel-body { flex-direction: column; gap: 0.65rem; }
+  .kernel-matrix-box { width: 100%; overflow-x: auto; }
+  .report-top { gap: 0.75rem; padding-bottom: 1rem; }
+  .status-pill { width: 100%; justify-content: flex-start; }
+  .rec-box { padding: 1rem 1.05rem; gap: 0.75rem; flex-direction: column; }
+  .contoh-col { padding: 1rem; border-radius: 18px; }
+  .contoh-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+  [data-testid="stTabs"] [data-testid="stTab"], [data-testid="stTabs"] button[role="tab"] { font-size: 0.74rem !important; padding: 0.48rem 0.85rem !important; }
+  .botaniq-footer { margin-top: 2rem; font-size: 0.71rem; }
 }
-/* ---------- NEO-ORGANIC & EDITORIAL LAB (DESIGN_SPEC; frontend-only, backend tidak diubah) ---------- */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-:root {
-    --bg: #F7F5EE; --surface-organic: #EFECE2; --card: #EFECE2; --cream: #EFECE2;
-    --brand: #163020; --brand-2: #2E6F40; --brand-soft: #E7ECE2; --accent: #C85A32;
-    --ink: #1A241E; --muted-organic: #5C665F; --line: #DCD7C9; --line-strong: #DCD7C9;
-    --dark: #163020; --amber: #C85A32; --amber-soft: #F4E4DA; --red: #C85A32; --red-soft: #F4E4DA;
-    --radius: 20px;
-    --font-serif: 'Fraunces', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-/* palet DESIGN_SPEC: warm alabaster + botanical + terracotta/emerald; tanpa purple; tanpa drop-shadow tebal */
-.stApp { background: #F7F5EE !important; color: #1A241E !important; font-family: var(--font-sans) !important; }
-.stApp h1, .stApp h2, .stApp h3, h1, h2, h3, .hero h1, .section-head h2, .kpi-value, .panel-title,
-.summary-head, .brand-name, .editorial-hero h1, .arch-card h3, [data-testid="stMetricValue"] { font-family: var(--font-serif) !important; }
-.kpi-top, .panel-sub, .section-note, .scanner-sub, .scanner-count, .hero-badge, .meta-chip, .summary-label,
-.sc-value, .sc-sub, .sc-top, .step-no, .badge, .kernel-label, .tele-label, .kernel-dim, [data-testid="stMetricLabel"] p,
-[data-testid="stCaptionContainer"] p, .stApp code, .stApp pre, .mono, .matrix, .kernel, .font-mono { font-family: var(--font-mono) !important; }
-.stApp { --muted: #5C665F; }
-.stApp .stMarkdown p, .stApp .stMarkdown li { color: #1A241E; }
-
-.st-key-control_card, .st-key-preview_card, .kpi, .summary-card, .contoh-card, .step-card, .scanner-shell,
-[data-testid="stMetric"], .item-card, .sortir-card, .recent-card, .tele-card, .arch-card, .kernel-box, .rec-box, .hist-box,
-[data-testid="stTabs"] [role="tablist"], .editorial-hero, .telemetry-grid, .bento-metrics {
-    background: #EFECE2 !important; border: 1px solid #DCD7C9 !important; border-radius: var(--radius) !important; box-shadow: none !important;
-}
-.kpi, .contoh-card, .step-card, .tele-card, .arch-card { background: #F3F1E9 !important; }
-.summary-card, .scanner-shell, [data-testid="stMetric"], .item-card { background: #EFECE2 !important; }
-.scanner-shell { background: #14211B !important; border-color: #23352B !important; }
-.st-key-control_card, .st-key-preview_card { background: #EFECE2 !important; }
-
-.stButton button, [data-testid="stBaseButton-primary"], [data-testid="stDownloadButton"] button, button[type="submit"] {
-    background: #163020 !important; color: #FFFFFF !important; border: 1px solid #163020 !important; border-radius: 12px !important; box-shadow: none !important;
-}
-.stButton button p, [data-testid="stDownloadButton"] button p { color: #FFFFFF !important; }
-.stButton button:hover, [data-testid="stDownloadButton"] button:hover { background: #2E6F40 !important; border-color: #2E6F40 !important; }
-[data-testid="stButtonGroup"] button[data-selected] { background: #163020 !important; color: #FFFFFF !important; border-color: #163020 !important; }
-[data-testid="stButtonGroup"] button[data-selected] p { color: #FFFFFF !important; }
-[data-testid="stButtonGroup"] button { border-radius: 12px !important; border: 1px solid #DCD7C9 !important; }
-[data-testid="stFileUploaderDropzone"] { border: 1.5px dashed #DCD7C9 !important; background: #F3F1E9 !important; border-radius: 16px !important; }
-[data-testid="stFileUploaderDropzone"]:hover { border-color: #2E6F40 !important; }
-.badge-segar { background: #E4EFE6 !important; color: #2E6F40 !important; border-color: #C9DECF !important; }
-.badge-ragu { background: #F4E4DA !important; color: #9A4A24 !important; border-color: #E8CDB8 !important; }
-.badge-busuk { background: #F4E4DA !important; color: #C85A32 !important; border-color: #E8CDB8 !important; }
-.fill-segar { background: #2E6F40 !important; } .fill-ragu, .fill-busuk { background: #C85A32 !important; }
-
-/* hero editorial + kicker; tanpa purple gradasi */
-.editorial-hero { border-radius: 24px !important; box-shadow: none !important; }
-.section-head h2::after { background: #2E6F40 !important; }
-.hero-kicker { display: inline-flex; margin: 0.2rem 0 0.9rem; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.04em; color: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07); padding: 0.32rem 0.6rem; border-radius: 999px; }
-
-/* ---------- BENTO GRID ASIMETRIS ---------- */
-div[data-testid="stHorizontalBlock"]:has(.st-key-control_card),
-div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) {
-    display: grid !important; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr) !important; gap: 1.25rem !important; align-items: start !important;
-}
-div[data-testid="stHorizontalBlock"]:has(.st-key-control_card) > div[data-testid="stColumn"],
-div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) > div[data-testid="stColumn"] { width: 100% !important; flex: 1 1 auto !important; min-width: 0 !important; }
-div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) > div[data-testid="stColumn"]:first-child,
-div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) > div[data-testid="stColumn"]:last-child {
-    background: #EFECE2 !important; border: 1px solid #DCD7C9 !important; border-radius: var(--radius) !important; padding: 1.25rem !important; box-shadow: none !important;
-}
-.st-key-preview_card { display: flex; flex-direction: column; gap: 0.85rem; }
-.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 0.75rem; }
-.telemetry-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 0.75rem; }
-.bento-metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0.85rem; }
-.contoh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 0.85rem; }
-.contoh-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
-@media (max-width: 1100px) { .kpi-grid, .telemetry-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (max-width: 960px) {
-    div[data-testid="stHorizontalBlock"]:has(.st-key-control_card),
-    div[data-testid="stHorizontalBlock"]:has([data-testid="stFileUploader"]) { grid-template-columns: minmax(0,1fr) !important; }
-    .kpi-grid, .telemetry-grid, .bento-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
-    .contoh-split { grid-template-columns: 1fr; }
-}
-@media (max-width: 520px) { .kpi-grid, .telemetry-grid { grid-template-columns: minmax(0,1fr); } }
-:focus-visible { outline: 2px solid #2E6F40; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
-
-/* ---------- Panduan Akuisisi Sampel Optimal: kontras kuat, tidak nyatu ---------- */
-.rec-box {
-    background: #163020 !important;
-    color: #F7F5EE !important;
-    border: 1px solid #2E6F40 !important;
-    border-radius: 18px !important;
-    box-shadow: none !important;
-}
-.rec-box .rec-icon { background: #F4E4DA !important; color: #C85A32 !important; border: 1px solid #DCD7C9 !important; }
-.rec-box .rec-title { color: #F7F5EE !important; font-weight: 700 !important; }
-.rec-box .rec-text { color: #EFECE2 !important; }
-.rec-box .rec-text strong, .rec-box strong { color: #FFFFFF !important; font-weight: 800 !important; }
-.rec-box .rec-top3 { color: #EFECE2 !important; border-top-color: rgba(247,245,238,0.25) !important; }
-.rec-box:hover { background: #1A241E !important; border-color: #2E6F40 !important; box-shadow: none !important; }
-
-/* ---------- Layer Visualisasi Viewport: scroll horizontal + smooth ---------- */
-.st-key-viewport_layer_scroll { max-width: 100% !important; min-width: 0 !important; }
-.st-key-viewport_layer { min-width: 0 !important; max-width: 100% !important; }
-.st-key-viewport_layer_scroll [data-testid="stButtonGroup"],
-.st-key-viewport_layer [data-testid="stButtonGroup"] {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: scroll !important;
-    overflow-y: hidden !important;
-    max-width: 100% !important;
-    width: 100% !important;
-    padding: 0.25rem 0.25rem 0.65rem !important;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 0.5rem;
-    overscroll-behavior-x: contain;
-    scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: #163020 #E7ECE2;
-    scrollbar-gutter: stable;
-    -webkit-overflow-scrolling: touch;
-}
-.st-key-viewport_layer [data-testid="stButtonGroup"] button {
-    flex: 0 0 auto !important;
-    min-width: max-content !important;
-    white-space: nowrap !important;
-    scroll-snap-align: start;
-}
-.st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar { height: 8px; }
-.st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar-track { background: #E7ECE2; border-radius: 999px; }
-.st-key-viewport_layer [data-testid="stButtonGroup"]::-webkit-scrollbar-thumb { background: #163020; border-radius: 999px; }
-
-/* ---------- Whole web smooth scroll + scroll reveal ---------- */
-html, body, * { scroll-behavior: smooth; }
-html { scroll-padding-top: 5rem; }
-body { overscroll-behavior-y: smooth; }
-[style*="overflow"] , pre, table, textarea, [data-testid="stDataFrame"], [data-testid="stTabs"], [role="tablist"] {
-    scrollbar-width: thin; scrollbar-color: #163020 #E7ECE2; scroll-behavior: smooth;
-}
-[data-testid="stSpinner"], .stSpinner, [data-testid="stSkeleton"], .stSkeleton,
-.stSpinner > div, [data-testid="stSpinner"] p {
-    border-radius: 12px !important;
-    background: #EFECE2 !important;
-    color: transparent !important;
-    border: 1px solid #DCD7C9 !important;
-}
-[data-testid="stSpinner"]::before, .stSpinner::before, [data-testid="stSkeleton"]::before, .stSkeleton::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    background: linear-gradient(90deg, rgba(239,236,226,0) 0%, rgba(247,245,238,0.95) 50%, rgba(239,236,226,0) 100%);
-    background-size: 220% 100%;
-    animation: botaniqShimmer 1.45s ease-in-out infinite;
-    pointer-events: none;
-}
-[data-testid="stSpinner"], .stSpinner, [data-testid="stSkeleton"], .stSkeleton { position: relative; overflow: hidden; }
-.reveal {
-    opacity: 0;
-    transform: translateY(22px);
-    transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1), transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
-}
-.reveal.is-visible { opacity: 1; transform: none; }
-.reveal-left { transform: translateX(-24px); }
-.reveal-left.is-visible { transform: none; }
-.reveal-right { transform: translateX(24px); }
-.reveal-right.is-visible { transform: none; }
-@media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .st-key-viewport_layer [data-testid="stButtonGroup"] { scroll-behavior: auto; }
-    .reveal, .reveal-left, .reveal-right { opacity: 1 !important; transform: none !important; transition: none !important; }
-}
-
 </style>
 """
 
 
 def _akurasi_laporan() -> str:
+  """Membaca nilai akurasi uji model dari file model/laporan.txt (default 98.84% jika file tidak ada)."""
   try:
     teks = (FOLDER / "laporan.txt").read_text(encoding="utf-8")
     for baris in teks.splitlines():
       if baris.strip().startswith("accuracy"):
-        bagian = baris.split()
-        for tok in bagian:
+        for tok in baris.split():
           try:
             val = float(tok)
             if 0.0 < val <= 1.0:
@@ -1445,7 +347,11 @@ st.markdown(
 )
 
 
+# ==============================================================================
+# [BAGIAN 2] HELPER VISUALISASI UI, KOMPONEN KAMERA BELAKANG & KERNEL INFO
+# ==============================================================================
 def _skeleton_viewport_html() -> str:
+  """Menghasilkan tampilan skeleton animasi laser saat citra sedang diproses pada viewport."""
   return _html_bersih("""
   <div class="skel-viewport skel">
     <div class="skel-laser"></div>
@@ -1466,6 +372,7 @@ def _skeleton_viewport_html() -> str:
 
 
 def _skeleton_laporan_html() -> str:
+  """Menghasilkan placeholder skeleton pada panel laporan diagnostik saat inferensi berjalan."""
   return _html_bersih("""
   <div class="report-top">
     <div style="flex:1;min-width:200px;">
@@ -1474,89 +381,16 @@ def _skeleton_laporan_html() -> str:
     </div>
     <div class="skel" style="height:46px;width:168px;border-radius:16px;"></div>
   </div>
-
   <div class="bento-metrics">
-    <div class="bento-box">
-      <div class="skel" style="height:11px;width:62%;margin-bottom:0.7rem;"></div>
-      <div class="skel" style="height:28px;width:52%;margin-bottom:0.65rem;"></div>
-      <div class="skel" style="height:8px;width:100%;border-radius:999px;"></div>
-    </div>
-    <div class="bento-box">
-      <div class="skel" style="height:11px;width:58%;margin-bottom:0.7rem;"></div>
-      <div class="skel" style="height:28px;width:78%;margin-bottom:0.55rem;"></div>
-      <div class="skel" style="height:11px;width:68%;"></div>
-    </div>
-    <div class="bento-box">
-      <div class="skel" style="height:11px;width:60%;margin-bottom:0.7rem;"></div>
-      <div class="skel" style="height:28px;width:48%;margin-bottom:0.55rem;"></div>
-      <div class="skel" style="height:11px;width:82%;"></div>
-    </div>
-  </div>
-
-  <div class="telemetry-section">
-    <div class="telemetry-head">
-      <div class="skel" style="height:12px;width:46%;"></div>
-      <div class="skel" style="height:12px;width:26%;"></div>
-    </div>
-    <div class="telemetry-grid">
-      <div class="tele-card">
-        <div class="skel" style="height:10px;width:70%;margin-bottom:0.45rem;"></div>
-        <div class="skel" style="height:16px;width:88%;margin-bottom:0.35rem;"></div>
-        <div class="skel" style="height:10px;width:65%;"></div>
-      </div>
-      <div class="tele-card">
-        <div class="skel" style="height:10px;width:72%;margin-bottom:0.45rem;"></div>
-        <div class="skel" style="height:16px;width:60%;margin-bottom:0.35rem;"></div>
-        <div class="skel" style="height:10px;width:75%;"></div>
-      </div>
-      <div class="tele-card">
-        <div class="skel" style="height:10px;width:74%;margin-bottom:0.45rem;"></div>
-        <div class="skel" style="height:16px;width:58%;margin-bottom:0.35rem;"></div>
-        <div class="skel" style="height:10px;width:70%;"></div>
-      </div>
-      <div class="tele-card">
-        <div class="skel" style="height:10px;width:68%;margin-bottom:0.45rem;"></div>
-        <div class="skel" style="height:16px;width:55%;margin-bottom:0.35rem;"></div>
-        <div class="skel" style="height:10px;width:72%;"></div>
-      </div>
-    </div>
-    <div class="hist-box">
-      <div class="skel" style="height:10px;width:55%;margin-bottom:0.55rem;"></div>
-      <div class="skel" style="height:52px;width:100%;"></div>
-    </div>
-  </div>
-
-  <div class="param-section">
-    <div class="param-head">
-      <div class="skel" style="height:12px;width:42%;"></div>
-      <div class="skel" style="height:12px;width:28%;"></div>
-    </div>
-    <div class="param-row">
-      <div class="skel" style="height:11px;width:64%;margin-bottom:0.4rem;"></div>
-      <div class="skel" style="height:8px;width:100%;border-radius:999px;"></div>
-    </div>
-    <div class="param-row">
-      <div class="skel" style="height:11px;width:56%;margin-bottom:0.4rem;"></div>
-      <div class="skel" style="height:8px;width:100%;border-radius:999px;"></div>
-    </div>
-    <div class="param-row">
-      <div class="skel" style="height:11px;width:52%;margin-bottom:0.4rem;"></div>
-      <div class="skel" style="height:8px;width:100%;border-radius:999px;"></div>
-    </div>
-  </div>
-
-  <div class="rec-box">
-    <div class="skel-dark" style="width:38px;height:38px;border-radius:11px;flex-shrink:0;"></div>
-    <div style="flex:1;">
-      <div class="skel-dark" style="height:16px;width:48%;margin-bottom:0.55rem;"></div>
-      <div class="skel-dark" style="height:12px;width:92%;margin-bottom:0.35rem;"></div>
-      <div class="skel-dark" style="height:12px;width:74%;"></div>
-    </div>
+    <div class="bento-box"><div class="skel" style="height:54px;width:100%;"></div></div>
+    <div class="bento-box"><div class="skel" style="height:54px;width:100%;"></div></div>
+    <div class="bento-box"><div class="skel" style="height:54px;width:100%;"></div></div>
   </div>
   """)
 
 
 def _gambar_ke_base64(img: Image.Image, max_w: int = 760) -> str:
+  """Mengonversi objek PIL Image menjadi string JPEG base64 agar dapat dirender langsung di HTML."""
   salinan = img.copy()
   salinan.thumbnail((max_w, max_w))
   buf = io.BytesIO()
@@ -1565,18 +399,18 @@ def _gambar_ke_base64(img: Image.Image, max_w: int = 760) -> str:
 
 
 def _svg_histogram_rgb(hist_rgb: list[np.ndarray]) -> str:
+  """Membangun grafik SVG mini distribusi histogram kanal warna Merah, Hijau, dan Biru (0–255)."""
   r_h, g_h, b_h = [np.asarray(h, dtype=np.float32) for h in hist_rgb]
   max_v = float(max(r_h.max(), g_h.max(), b_h.max(), 1.0))
   w, h = 480.0, 56.0
-  n = len(r_h)
-  step = w / max(1, n - 1)
+  step = w / max(1, len(r_h) - 1)
 
   def _poly(arr: np.ndarray) -> str:
-    pts = []
-    for idx, val in enumerate(arr):
-      x = idx * step
-      y = h - 4.0 - (float(val) / max_v) * (h - 10.0)
-      pts.append(f"{x:.1f},{y:.1f}")
+    """Mengubah array frekuensi bin histogram menjadi string koordinat poligon SVG."""
+    pts = [
+        f"{idx * step:.1f},{h - 4.0 - (float(val) / max_v) * (h - 10.0):.1f}"
+        for idx, val in enumerate(arr)
+    ]
     return f"0,{h:.1f} " + " ".join(pts) + f" {w:.1f},{h:.1f}"
 
   return (
@@ -1589,44 +423,513 @@ def _svg_histogram_rgb(hist_rgb: list[np.ndarray]) -> str:
   )
 
 
+# --- Komponen Kamera Belakang / Depan (WebRTC + Fallback Kamera Native HP) ---
+_KAMERA_HTML = """
+<div class="cam-wrap">
+  <div class="cam-stage">
+    <video class="cam-video" playsinline autoplay muted></video>
+    <div class="cam-fallback" hidden>
+      <div class="cam-fallback-icon">📷</div>
+      <div class="cam-fallback-title">Kamera Siap Digunakan</div>
+      <div class="cam-fallback-msg">Tekan tombol Kamera HP di bawah untuk memotret langsung memakai kamera belakang.</div>
+    </div>
+    <div class="cam-hud">
+      <span class="cam-badge">KAMERA BELAKANG</span>
+      <span class="cam-dot"></span>
+    </div>
+  </div>
+  <div class="cam-actions">
+    <button type="button" class="cam-btn cam-btn-primary" data-act="capture">📸 Ambil Foto</button>
+    <button type="button" class="cam-btn cam-btn-secondary" data-act="switch">🔄 Ganti Kamera</button>
+    <label class="cam-btn cam-btn-native">
+      📱 Kamera HP
+      <input type="file" accept="image/*" capture="environment" class="cam-file-input" hidden />
+    </label>
+  </div>
+  <div class="cam-bar-bottom">
+    <span class="cam-status">Mengaktifkan kamera belakang...</span>
+    <button type="button" class="cam-clear" data-act="clear" hidden>✕ Hapus Foto</button>
+  </div>
+  <canvas class="cam-canvas" hidden></canvas>
+</div>
+"""
+
+_KAMERA_CSS = """
+.cam-wrap {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #F7F5EE;
+  border: 1px solid #DCD7C9;
+  border-radius: 16px;
+  padding: 0.7rem;
+  color: #1A241E;
+}
+.cam-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #16241B;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cam-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cam-video.mirror {
+  transform: scaleX(-1);
+}
+.cam-fallback {
+  padding: 1.25rem;
+  text-align: center;
+  color: #F7F5EE;
+  max-width: 30ch;
+}
+.cam-fallback-icon { font-size: 1.85rem; margin-bottom: 0.35rem; }
+.cam-fallback-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem; }
+.cam-fallback-msg { font-size: 0.74rem; line-height: 1.45; color: #DCD7C9; }
+.cam-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.cam-badge {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: rgba(22, 48, 32, 0.82);
+  color: #F7F5EE;
+  padding: 0.26rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 245, 238, 0.22);
+  backdrop-filter: blur(4px);
+}
+.cam-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+}
+.cam-actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+.cam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 40px;
+  padding: 0.48rem 0.65rem;
+  border-radius: 11px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #DCD7C9;
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+  text-align: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cam-btn:active { transform: scale(0.97); }
+.cam-btn-primary {
+  background: #163020;
+  color: #FFFFFF;
+  border-color: #163020;
+}
+.cam-btn-primary:hover { background: #2D5A3F; border-color: #2D5A3F; }
+.cam-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.cam-btn-secondary {
+  background: #EFECE2;
+  color: #163020;
+}
+.cam-btn-secondary:hover { background: #FCFBF7; border-color: #2E6F40; }
+.cam-btn-native {
+  background: #FCFBF7;
+  color: #163020;
+}
+.cam-btn-native:hover { background: #E4EFE6; border-color: #2E6F40; }
+.cam-bar-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.48rem;
+  min-height: 22px;
+}
+.cam-status {
+  font-size: 0.71rem;
+  color: #5C665F;
+  line-height: 1.35;
+}
+.cam-clear {
+  background: transparent;
+  border: 1px solid #E8CDB8;
+  color: #C84B31;
+  background: #F4E4DA;
+  border-radius: 8px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .cam-actions { grid-template-columns: 1fr 1fr; }
+  .cam-btn-primary { grid-column: 1 / -1; min-height: 44px; font-size: 0.8rem; }
+}
+"""
+
+_KAMERA_JS = """
+export default function(component) {
+  const { parentElement, setStateValue } = component;
+  const video = parentElement.querySelector('.cam-video');
+  const canvas = parentElement.querySelector('.cam-canvas');
+  const badge = parentElement.querySelector('.cam-badge');
+  const statusEl = parentElement.querySelector('.cam-status');
+  const fallbackEl = parentElement.querySelector('.cam-fallback');
+  const fallbackMsg = parentElement.querySelector('.cam-fallback-msg');
+  const btnCapture = parentElement.querySelector('[data-act="capture"]');
+  const btnSwitch = parentElement.querySelector('[data-act="switch"]');
+  const btnClear = parentElement.querySelector('[data-act="clear"]');
+  const fileInput = parentElement.querySelector('.cam-file-input');
+
+  let activeStream = null;
+  let facingMode = 'environment'; // Default: kamera belakang di HP
+  let videoDevices = [];
+  let activeDeviceIndex = 0;
+
+  // Fungsi untuk menghentikan stream kamera yang sedang aktif agar lensa HP lepas bersih
+  function stopStream() {
+    if (activeStream) {
+      activeStream.getTracks().forEach((track) => track.stop());
+      activeStream = null;
+    }
+    if (video) {
+      video.srcObject = null;
+    }
+  }
+
+  // Fungsi untuk memperbarui label indikator kamera belakang / depan di layar
+  function updateBadge(mode) {
+    const isFront = mode === 'user';
+    badge.textContent = isFront ? 'KAMERA DEPAN' : 'KAMERA BELAKANG';
+    video.classList.toggle('mirror', isFront);
+  }
+
+  // Fungsi untuk menyalakan kamera menggunakan facingMode (belakang/depan) atau deviceId tertentu
+  async function startCamera(targetMode, forcedDeviceId = null) {
+    stopStream();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      video.hidden = true;
+      fallbackEl.hidden = false;
+      btnCapture.disabled = true;
+      fallbackMsg.textContent =
+        'Browser membatasi live kamera (biasanya karena akses HTTP non-HTTPS). Gunakan tombol "📱 Kamera HP" untuk memotret langsung dengan kamera belakang.';
+      statusEl.textContent = 'Gunakan tombol "📱 Kamera HP" untuk kamera belakang.';
+      return;
+    }
+
+    statusEl.textContent =
+      targetMode === 'environment'
+        ? 'Membuka kamera belakang...'
+        : 'Membuka kamera depan...';
+
+    const videoConstraint = forcedDeviceId
+      ? { deviceId: { exact: forcedDeviceId }, width: { ideal: 1280 }, height: { ideal: 960 } }
+      : { facingMode: { ideal: targetMode }, width: { ideal: 1280 }, height: { ideal: 960 } };
+
+    try {
+      activeStream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraint,
+        audio: false,
+      });
+    } catch (errFirst) {
+      // Fallback jika perangkat hanya memiliki 1 kamera (misalnya laptop/PC desktop)
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      } catch (errSecond) {
+        video.hidden = true;
+        fallbackEl.hidden = false;
+        btnCapture.disabled = true;
+        fallbackMsg.textContent =
+          'Izin kamera belum diberikan atau tidak tersedia. Tekan tombol "📱 Kamera HP" di bawah untuk memakai kamera belakang perangkat.';
+        statusEl.textContent = 'Live kamera tidak aktif — pakai tombol Kamera HP.';
+        return;
+      }
+    }
+
+    video.hidden = false;
+    fallbackEl.hidden = true;
+    btnCapture.disabled = false;
+    video.srcObject = activeStream;
+
+    try {
+      await video.play();
+    } catch (_) {}
+
+    // Deteksi facingMode aktual dari track video yang terbuka
+    const track = activeStream.getVideoTracks()[0];
+    const settings = track && track.getSettings ? track.getSettings() : {};
+    const actualMode = settings.facingMode || targetMode;
+    facingMode = actualMode === 'user' ? 'user' : 'environment';
+    updateBadge(facingMode);
+
+    // Simpan daftar semua perangkat kamera agar tombol Ganti Kamera bekerja di semua HP & PC
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      videoDevices = devices.filter((d) => d.kind === 'videoinput');
+      if (settings.deviceId) {
+        const idx = videoDevices.findIndex((d) => d.deviceId === settings.deviceId);
+        if (idx >= 0) activeDeviceIndex = idx;
+      }
+    } catch (_) {}
+
+    statusEl.textContent =
+      facingMode === 'environment'
+        ? 'Kamera belakang aktif — arahkan ke 1 objek buah/sayur.'
+        : 'Kamera depan aktif — tekan Ganti Kamera untuk pindah ke belakang.';
+  }
+
+  // Fungsi untuk mengganti antara kamera belakang dan kamera depan
+  async function switchCamera() {
+    const nextMode = facingMode === 'environment' ? 'user' : 'environment';
+    facingMode = nextMode;
+
+    // Jika perangkat memiliki daftar device kamera berlabel, cari lensa yang cocok
+    if (videoDevices.length > 1) {
+      const kataKunci =
+        nextMode === 'environment'
+          ? /back|rear|environment|belakang/i
+          : /front|user|selfie|depan/i;
+      const cocok = videoDevices.find((d) => kataKunci.test(d.label || ''));
+      if (cocok) {
+        await startCamera(nextMode, cocok.deviceId);
+        return;
+      }
+      // Jika label kosong (sebelum izin penuh / multi-webcam desktop), putar urutan device
+      activeDeviceIndex = (activeDeviceIndex + 1) % videoDevices.length;
+      await startCamera(nextMode, videoDevices[activeDeviceIndex].deviceId);
+      return;
+    }
+
+    await startCamera(nextMode);
+  }
+
+  // Fungsi untuk mengambil 1 frame foto dari video, meresize ke maks 1024px, dan mengirim ke Python
+  function captureFrame() {
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      statusEl.textContent = 'Kamera belum siap, tunggu sebentar lalu coba lagi.';
+      return;
+    }
+    const maxDim = 1024;
+    const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+    const cw = Math.round(video.videoWidth * scale);
+    const ch = Math.round(video.videoHeight * scale);
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, cw, ch);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    setStateValue('captured', dataUrl);
+    btnClear.hidden = false;
+    statusEl.textContent = 'Foto berhasil diambil! Hasil analisis tampil di viewport atas.';
+  }
+
+  // Fungsi untuk membaca foto dari kamera native HP (<input capture="environment">) dan mengirim ke Python
+  function handleNativeFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const cw = Math.round(img.width * scale);
+        const ch = Math.round(img.height * scale);
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, cw, ch);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        setStateValue('captured', dataUrl);
+        btnClear.hidden = false;
+        statusEl.textContent = 'Foto dari kamera HP diterima! Menganalisis citra...';
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  // Fungsi untuk menghapus hasil jepretan aktif agar bisa memotret sampel baru
+  function clearCapture() {
+    setStateValue('captured', '');
+    btnClear.hidden = true;
+    statusEl.textContent = 'Foto dihapus. Silakan ambil foto sampel baru.';
+  }
+
+  btnCapture.addEventListener('click', captureFrame);
+  btnSwitch.addEventListener('click', switchCamera);
+  btnClear.addEventListener('click', clearCapture);
+  fileInput.addEventListener('change', handleNativeFile);
+
+  // Mulai langsung dengan kamera belakang
+  startCamera('environment');
+
+  // Cleanup otomatis saat komponen ditutup atau berpindah ke mode Upload Galeri
+  return () => {
+    stopStream();
+  };
+}
+"""
+
+_KOMPONEN_KAMERA_V2 = (
+    st.components.v2.component(
+        "cek_segar_kamera_belakang",
+        html=_KAMERA_HTML,
+        css=_KAMERA_CSS,
+        js=_KAMERA_JS,
+    )
+    if hasattr(st.components, "v2")
+    else None
+)
+
+
+def _decode_data_url_ke_bytes(data_url: str) -> io.BytesIO | None:
+  """Mengubah string Data URL base64 (data:image/jpeg;base64,...) dari komponen kamera menjadi buffer BytesIO untuk dibuka PIL."""
+  if not data_url or "," not in data_url:
+    return None
+  try:
+    _, payload = data_url.split(",", 1)
+    return io.BytesIO(base64.b64decode(payload))
+  except Exception:
+    return None
+
+
+def _render_kamera_belakang() -> io.BytesIO | None:
+  """Menampilkan widget kamera dengan dukungan default kamera belakang di HP, tombol ganti kamera depan/belakang, dan fallback kamera native HP."""
+  if _KOMPONEN_KAMERA_V2 is not None:
+    hasil_cam = _KOMPONEN_KAMERA_V2(
+        key="kamera_belakang_v2",
+        on_captured_change=lambda: None,
+    )
+    data_url = getattr(hasil_cam, "captured", None)
+    if isinstance(data_url, str) and data_url.startswith("data:image"):
+      return _decode_data_url_ke_bytes(data_url)
+    return None
+
+  # Fallback untuk Streamlit versi lama (< 1.51) yang belum mendukung components.v2
+  return st.camera_input(
+      "Ambil foto buah / sayur", label_visibility="collapsed"
+  )
+
+
+def _info_layer_viewport(mode_view: str) -> dict:
+  """Keterangan fungsi & kegunaan masing-masing layer pada Layer Visualisasi Viewport."""
+  daftar = {
+      "Lokalisasi CNN": {
+          "kode": "Output Deteksi & Klasifikasi",
+          "fungsi": "Menampilkan kotak pembatas (bounding box) objek utama beserta label jenis komoditas, status Segar/Busuk, dan persentase keyakinan akhir.",
+          "guna": "Berguna untuk memverifikasi apakah sistem sudah mengunci posisi objek buah/sayur dengan tepat.",
+      },
+      "Citra Asli": {
+          "kode": "Sinyal Input RGB 24-bit",
+          "fungsi": "Menampilkan foto mentah hasil akuisisi kamera atau galeri sebelum diberi overlay garis maupun masker warna.",
+          "guna": "Berguna sebagai pembanding visual langsung antara kondisi foto awal dan hasil pemrosesan.",
+      },
+      "Tepi Sobel": {
+          "kode": "Materi P07 • Gradien Tepi",
+          "fungsi": "Mengekstrak garis kontur dan tekstur permukaan kulit menggunakan operator konvolusi gradien pertama Sobel (Gx dan Gy).",
+          "guna": "Berguna untuk mendeteksi kulit berkerut akibat dehidrasi, retakan, atau batas bercak busuk yang kasar.",
+      },
+      "Segmentasi Lesi": {
+          "kode": "Materi P09 • Deteksi Kerusakan",
+          "fungsi": "Menandai area nekrosis/busuk gelap dengan warna MERAH dan bercak kapang/jamur pucat dengan warna BIRU di atas permukaan kulit.",
+          "guna": "Berguna untuk melihat secara transparan bagian kulit mana saja yang dihitung sebagai persentase kerusakan.",
+      },
+      "Biner Otsu": {
+          "kode": "Materi P09 • Thresholding Otsu",
+          "fungsi": "Memisahkan objek buah (putih) dari latar belakang (hitam) secara otomatis menggunakan ambang Otsu dan operasi morfologi Closing-Opening.",
+          "guna": "Berguna untuk memastikan latar belakang meja/tangan terbuang bersih sebelum masuk ke model CNN.",
+      },
+      "Ruang HSV": {
+          "kode": "Materi P04 • Model Warna HSV",
+          "fungsi": "Mengubah kanal warna RGB menjadi Hue (jenis pigmen), Saturation (kepekatan warna), dan Value (kecerahan permukaan).",
+          "guna": "Berguna untuk membedakan perubahan warna alami (hijau ke kuning/merah) dari area gelap pembusukan.",
+      },
+  }
+  return daftar.get(mode_view, daftar["Lokalisasi CNN"])
+
+
 def _info_kernel(filter_mode: str, pakai_clahe: bool) -> dict:
+  """Spesifikasi matriks, fungsi, dan kegunaan filter spasial yang sedang aktif."""
   if filter_mode == "Sharpen":
     return {
-        "dim": "High-Pass 3×3",
-        "title": "Laplacian Image Sharpening",
-        "desc": "Mempertegas transisi intensitas tepi dan tekstur permukaan pada citra yang agak kabur (blur).",
-        "matrix": "[  0 -1  0 ]\n[ -1  5 -1 ]\n[  0 -1  0 ]",
+        "dim": "Unsharp 3×3 (65%)",
+        "title": "Adaptive Unsharp Masking (Penajaman Tepi)",
+        "desc": "Fungsi: Mempertegas batas tepi dan detail tekstur yang kabur dengan ambang threshold=6 agar blok kompresi JPEG tidak ikut menajam.",
+        "use": "Kegunaan: Dipakai khusus saat foto hasil kamera terlihat buram / kurang fokus (Varians Laplacian < 65).",
+        "matrix": "[  0  -0.35  0 ]\n[ -0.35 2.4 -0.35 ]\n[  0  -0.35  0 ]",
     }
   if filter_mode == "Gaussian":
     return {
         "dim": "Kernel 3×3 (σ=1.1)",
         "title": "Gaussian Smoothing / Lowpass Filter",
-        "desc": "Melemahkan frekuensi tinggi (noise kamera) dengan pembobotan Gaussian agar permukaan kulit halus sebelum segmentasi.",
+        "desc": "Fungsi: Menghaluskan citra menggunakan pembobotan kurva Gaussian untuk meredam derau frekuensi tinggi secara merata.",
+        "use": "Kegunaan: Dipakai saat foto memiliki bintik noise cahaya rendah agar gradien Sobel & segmentasi tidak salah membaca tekstur kasar.",
         "matrix": "[ 1  2  1 ]\n[ 2  4  2 ] /16\n[ 1  2  1 ]",
     }
   if filter_mode == "Median":
     return {
         "dim": "Ordered Stat 3×3",
         "title": "Median Filtering (Reduksi Salt & Pepper)",
-        "desc": "Filter non-linear tanpa koefisien kernel; mengganti piksel tengah dengan nilai median 9 tetangga untuk menghapus bintik derau.",
+        "desc": "Fungsi: Filter non-linear yang mengganti setiap piksel dengan nilai tengah (median) dari 9 piksel tetangga 3×3 tanpa mengaburkan tepi objek.",
+        "use": "Kegunaan: Dipakai untuk membersihkan bintik noise tajam (salt-and-pepper) atau debu sensor kamera pada permukaan kulit.",
         "matrix": "Sort(S_xy)\nMedian[4]\n(Non-Linear)",
     }
   if pakai_clahe:
     return {
         "dim": "CLAHE Tile 8×8",
         "title": "Contrast Limited Adaptive Histogram Equalization",
-        "desc": "Menyeimbangkan kontras lokal pada kanal Luminance (L) ruang warna LAB dengan clipLimit=1.8 agar detail lesi terlihat jelas.",
+        "desc": "Fungsi: Meratakan distribusi kontras secara lokal per blok 8×8 pada kanal Luminance (L) ruang warna LAB tanpa merusak warna asli.",
+        "use": "Kegunaan: Dipakai saat pencahayaan foto terlalu gelap/redup agar bercak memar atau jamur di area bayangan terlihat jelas.",
         "matrix": "LAB → L-Chan\nClip : 1.8\nGrid : 8×8",
     }
   return {
       "dim": "Identity 3×3",
-      "title": "Citra Asli Full-Color (24-bit RGB)",
-      "desc": "Menampilkan sinyal citra asli f(x,y) tanpa modifikasi kernel ketetanggaan. Aktifkan Median, Gaussian, Sharpen, atau CLAHE untuk restorasi.",
+      "title": "Tanpa Filter (Citra Asli RGB 24-bit)",
+      "desc": "Fungsi: Meneruskan nilai piksel asli f(x,y) tanpa modifikasi kernel ketetanggaan (konvolusi identitas).",
+      "use": "Kegunaan: Pilihan paling akurat untuk foto yang sudah tajam, terang, dan bersih karena sesuai langsung dengan data latih CNN.",
       "matrix": "[ 0  0  0 ]\n[ 0  1  0 ]\n[ 0  0  0 ]",
   }
 
 
+# ==============================================================================
+# [BAGIAN 3] FUNGSI INTI PENGOLAHAN CITRA DIGITAL (DIP PIPELINE: P02 - P09)
+# ==============================================================================
+
+
+# --- [STAGE 3A] Transformasi Ruang Warna (RGB -> HSV & YCbCr) [Materi P04] ---
 def _rgb_ke_hsv(arr_rgb: np.ndarray) -> np.ndarray:
+  """Mengonversi array citra RGB (0–255) ke ruang warna HSV (Hue 0–360°, Saturation 0–1, Value 0–1)."""
   rgb = arr_rgb.astype(np.float32) / 255.0
   r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
   cmax, cmin = np.max(rgb, axis=-1), np.min(rgb, axis=-1)
@@ -1644,6 +947,7 @@ def _rgb_ke_hsv(arr_rgb: np.ndarray) -> np.ndarray:
 
 
 def _rgb_ke_ycrcb(arr_rgb: np.ndarray) -> np.ndarray:
+  """Mengonversi array citra RGB ke ruang warna YCbCr untuk mengambil kanal Luminance (Y) dan krominansi merah (Cr)."""
   rgb = arr_rgb.astype(np.float32)
   r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
   y = 0.299 * r + 0.587 * g + 0.114 * b
@@ -1652,7 +956,9 @@ def _rgb_ke_ycrcb(arr_rgb: np.ndarray) -> np.ndarray:
   return np.stack([y, cr, cb], axis=-1)
 
 
+# --- [STAGE 3B] Operasi Morfologi Biner (Dilasi & Erosi) [Materi P09] ---
 def _morph_dilate(mask: np.ndarray, radius: int) -> np.ndarray:
+  """Memperluas area objek putih pada masker biner sebesar radius piksel (operasi morfologi dilasi)."""
   m = np.asarray(mask, dtype=bool)
   h, w = m.shape
   tmp = np.zeros_like(m, dtype=bool)
@@ -1669,13 +975,16 @@ def _morph_dilate(mask: np.ndarray, radius: int) -> np.ndarray:
 
 
 def _morph_erode(mask: np.ndarray, radius: int) -> np.ndarray:
+  """Menyusutkan tepi area objek putih pada masker biner sebesar radius piksel (operasi morfologi erosi)."""
   m = np.asarray(mask, dtype=bool)
   return np.logical_not(_morph_dilate(np.logical_not(m), radius))
 
 
+# --- [STAGE 3C] Deteksi Tepi Gradien Sobel & Turunan Kedua Laplacian [Materi P07] ---
 def _deteksi_tepi_sobel_laplacian(
     gray: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
+  """Menghitung magnitudo gradien tepi Sobel (Gx, Gy) dan peta turunan kedua Laplacian untuk mengukur ketajaman/kerutan kulit."""
   gp = np.pad(gray.astype(np.float32), 1, mode="edge")
   gx = (
       -gp[:-2, :-2]
@@ -1704,7 +1013,9 @@ def _deteksi_tepi_sobel_laplacian(
   return np.hypot(gx, gy).astype(np.float32), lap.astype(np.float32)
 
 
+# --- [STAGE 3D] Foam-Net Inpainting (Menghapus Jaring Pelindung Buah) ---
 def _bersihkan_jaring_untuk_cnn(crop: Image.Image) -> tuple[Image.Image, bool]:
+  """Mendeteksi dan menghapus pola jaring busa putih pelindung buah (foam net) dengan warna median kulit agar CNN tidak terkecoh."""
   arr = np.array(crop, dtype=np.float32)
   rgb = arr / 255.0
   cmax = np.max(rgb, axis=-1)
@@ -1763,10 +1074,11 @@ def _bersihkan_jaring_untuk_cnn(crop: Image.Image) -> tuple[Image.Image, bool]:
   return img_clean, True
 
 
+# --- [STAGE 3E] Segmentasi Objek Utama (Thresholding Otsu + Morfologi) [Materi P09] ---
 def _segmentasi_objek_utama(
     img_sumber: Image.Image,
 ) -> tuple[np.ndarray, tuple[int, int, int, int]]:
-  """Segmentasi 1 objek utama di citra menggunakan Thresholding Otsu + Morfologi."""
+  """Memisahkan 1 objek buah/sayur utama dari latar belakang menggunakan Thresholding Otsu & Morfologi."""
   sz = 256
   img_sz = img_sumber.resize((sz, sz), Image.BILINEAR)
   arr = np.array(img_sz, dtype=np.uint8)
@@ -1863,10 +1175,11 @@ def _segmentasi_objek_utama(
   )
 
 
+# --- [STAGE 3F] Padding Persegi, Spatial Filtering (Median/Gaussian/Unsharp) & CLAHE ---
 def _pad_persegi(
     img: Image.Image, warna_latar: tuple[int, int, int] = (255, 255, 255)
 ) -> Image.Image:
-  """Menambahkan padding persegi (letterbox) agar rasio aspek buah lonjong tidak gepeng saat resize."""
+  """Menambahkan padding latar pada sisi terpendek citra agar berbentuk persegi 1:1 tanpa mendistorsi proporsi buah."""
   w, h = img.size
   sisi = max(w, h)
   kanvas = Image.new("RGB", (sisi, sisi), warna_latar)
@@ -1875,23 +1188,31 @@ def _pad_persegi(
 
 
 def _terapkan_denoise(img: Image.Image, mode: str) -> Image.Image:
-  """Filter spasial peredam derau & penajam tepi (P02/P05)."""
+  """Pipeline Spatial Filtering (P02/P05): Median, Gaussian, dan UnsharpMask."""
   if mode == "Median":
     return img.filter(ImageFilter.MedianFilter(size=3))
   if mode == "Gaussian":
     return img.filter(ImageFilter.GaussianBlur(radius=1.1))
   if mode == "Sharpen":
-    kernel_tajam = ImageFilter.Kernel(
-        size=(3, 3),
-        kernel=(0, -1, 0, -1, 5, -1, 0, -1, 0),
-        scale=1,
+    return img.filter(
+        ImageFilter.UnsharpMask(radius=1.2, percent=65, threshold=6)
     )
-    return img.filter(kernel_tajam)
   return img
 
 
+def enhance_ringan(pil_img: Image.Image) -> Image.Image:
+  """Menerapkan CLAHE (Contrast Limited Adaptive Histogram Equalization) pada kanal L ruang warna LAB untuk menyeimbangkan pencahayaan."""
+  rgb = np.array(pil_img.convert("RGB"), dtype=np.uint8)
+  lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
+  l_chan, a_chan, b_chan = cv2.split(lab)
+  clahe = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 8))
+  merged = cv2.merge((clahe.apply(l_chan), a_chan, b_chan))
+  return Image.fromarray(cv2.cvtColor(merged, cv2.COLOR_LAB2RGB))
+
+
+# --- [STAGE 3G] Evaluasi Metrik Kualitas Citra (MSE, PSNR, SSIM) [Materi P05] ---
 def _metrik_kualitas(a: Image.Image, b: Image.Image) -> dict:
-  """MSE, PSNR, dan SSIM antara citra asli dan citra hasil pemrosesan (P05)."""
+  """Menghitung metrik kualitas citra MSE, PSNR (dB), dan SSIM antara citra referensi dan citra hasil pemrosesan."""
   x = np.array(a.convert("L"), dtype=np.float64)
   y = np.array(b.convert("L"), dtype=np.float64)
   mse = float(np.mean((x - y) ** 2))
@@ -1910,10 +1231,13 @@ def _metrik_kualitas(a: Image.Image, b: Image.Image) -> dict:
   return {"mse": mse, "psnr": psnr, "ssim": float(np.mean(peta))}
 
 
+# ==============================================================================
+# [BAGIAN 4] LOGIKA KEPUTUSAN KEMATANGAN, DIAGNOSIS DINAMIS & ANOTASI BOX
+# ==============================================================================
 def _estimasi_kematangan(
     jenis: str, h_med: float, s_med: float, v_med: float, persen_rusak: float
 ) -> str:
-  """Estimasi kematangan dari warna HSV (P04)."""
+  """Memperkirakan tingkat kematangan (Mentah / Matang / Terlalu matang) berdasarkan median warna HSV kulit untuk komoditas tertentu."""
   if jenis == "Pisang":
     if v_med < 0.34 or persen_rusak > 18.0:
       return "Terlalu matang"
@@ -1937,27 +1261,80 @@ def _estimasi_kematangan(
   return "—"
 
 
+def _konteks_filter_diagnosis(filter_mode: str, pakai_clahe: bool) -> str:
+  """Menjelaskan pengaruh filter spasial & CLAHE yang dipakai sebelum keputusan diambil."""
+  efek_filter = {
+      "Tanpa Filter": "Setelah dievaluasi langsung pada citra RGB asli (Tanpa Filter)",
+      "Median": "Setelah diproses dengan Median Filter 3×3 untuk membersihkan bintik noise sensor",
+      "Gaussian": "Setelah diproses dengan Gaussian Smoothing (σ=1.1) untuk meredam derau frekuensi tinggi permukaan kulit",
+      "Sharpen": "Setelah diproses dengan Adaptive Unsharp Masking (Sharpen) untuk mempertegas kontur tepi & detail bercak",
+  }
+  awal = efek_filter.get(filter_mode, efek_filter["Tanpa Filter"])
+  if pakai_clahe:
+    return f"{awal} disertai pemerataan kontras lokal CLAHE (kanal L)"
+  return awal
+
+
 def _diagnosis_objek(
     status_label: str,
     prob_busuk: float,
+    cnn_busuk: float,
     persen_rusak: float,
+    persen_nekrosis: float,
     persen_jamur: float,
     sobel_val: float,
+    filter_mode: str,
+    pakai_clahe: bool,
 ) -> str:
+  """Menyusun penjelasan rinci kenapa sampel dinyatakan Segar (Sehat) atau Busuk sesuai filter aktif."""
+  awal = _konteks_filter_diagnosis(filter_mode, pakai_clahe)
+  rincian = (
+      f"[Pipeline: {filter_mode}{' + CLAHE' if pakai_clahe else ''} | Skor"
+      f" busuk: {prob_busuk:.0%} | CNN: {cnn_busuk:.0%} | Nekrosis:"
+      f" {persen_nekrosis:.1f}% | Kapang: {persen_jamur:.1f}%]"
+  )
   if status_label == "Perlu Cek Ulang":
-    return "Skor klasifikasi/kerusakan berada di area batas — cek pencahayaan & bercak pada permukaan sampel."
+    return (
+        f"{awal}, skor klasifikasi berada di zona batas (38%–49%). Periksa"
+        " ulang pencahayaan atau permukaan sisi lain sampel untuk memastikan"
+        f" tidak ada memar tersembunyi. {rincian}"
+    )
   if prob_busuk < 0.38 and persen_rusak < 8.0:
-    return "Jaringan epidermis sehat & pigmen kulit cerah. Ideal untuk konsumsi segar maupun distribusi rantai dingin."
+    return (
+        f"{awal}, sampel dinyatakan SEGAR (SEHAT) karena jaringan epidermis"
+        " terbaca utuh, pigmen warna kulit cerah merata, serta tidak ditemukan"
+        " dominasi bercak nekrosis maupun spora kapang. Ideal untuk konsumsi"
+        f" segar atau distribusi rantai dingin. {rincian}"
+    )
   if prob_busuk < 0.38:
-    return "Memar ringan / oksidasi permukaan terdeteksi. Disarankan segera dikonsumsi atau diolah."
+    return (
+        f"{awal}, kondisi umum sampel masih SEGAR, namun terdeteksi oksidasi"
+        f" atau memar lokal ringan ({persen_rusak:.1f}%). Disarankan segera"
+        f" dikonsumsi atau diolah lebih dulu. {rincian}"
+    )
   if persen_jamur >= 4.0:
-    return "Terdeteksi indikasi infeksi kapang / jamur pascapanen pada permukaan kulit. Tidak disarankan dikonsumsi."
+    return (
+        f"{awal}, sampel dinyatakan BUSUK karena terdeteksi bercak pucat"
+        f" bersaturasi rendah ({persen_jamur:.1f}%) yang mengindikasikan"
+        f" pertumbuhan kapang/jamur pascapanen pada permukaan kulit. {rincian}"
+    )
   if sobel_val > 0.28 and persen_rusak < 14.0:
-    return "Dehidrasi & kerutan fisiologis terdeteksi dari gradien tepi Sobel. Segera simpan di chiller untuk menahan susut bobot."
-  return "Nekrosis jaringan / antraknosa / kerusakan sel dominan. Pisahkan sampel dari stok segar lainnya."
+    return (
+        f"{awal}, sampel dinyatakan BUSUK / MENUA karena tekstur kulit"
+        f" berkerut tinggi (gradien tepi Sobel {sobel_val:.3f}) akibat"
+        f" dehidrasi fisiologis disertai ciri pembusukan sel pada fitur CNN."
+        f" {rincian}"
+    )
+  return (
+      f"{awal}, sampel dinyatakan BUSUK karena terdeteksi dominasi bercak"
+      f" gelap cekung / nekrosis ({persen_nekrosis:.1f}%) serta pola tekstur"
+      " kerusakan jaringan pada prediksi CNN. Segera pisahkan dari stok"
+      f" segar lainnya. {rincian}"
+  )
 
 
 def _gambar_kotak_deteksi(gambar: Image.Image, hasil: dict) -> Image.Image:
+  """Menggambar bounding box berwarna (hijau/kuning/merah) beserta label jenis komoditas dan skor kesegaran di atas citra."""
   kanvas = gambar.copy()
   draw = ImageDraw.Draw(kanvas)
   w, h = kanvas.size
@@ -1986,21 +1363,12 @@ def _gambar_kotak_deteksi(gambar: Image.Image, hasil: dict) -> Image.Image:
   lx2 = min(w, x1 + tw + pad_x * 2)
   draw.rectangle([x1, ly1, lx2, ly2], fill=warna_box)
   draw.text((x1 + pad_x, ly1 + pad_y), label, fill=(247, 245, 238))
-
   return kanvas
-
-
-def enhance_ringan(pil_img: Image.Image) -> Image.Image:
-  rgb = np.array(pil_img.convert("RGB"), dtype=np.uint8)
-  lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
-  l_chan, a_chan, b_chan = cv2.split(lab)
-  clahe = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(8, 8))
-  merged = cv2.merge((clahe.apply(l_chan), a_chan, b_chan))
-  return Image.fromarray(cv2.cvtColor(merged, cv2.COLOR_LAB2RGB))
 
 
 @st.cache_resource
 def muat_model():
+  """Memuat model CNN MobileNetV3 (cek_segar.keras) dan daftar label kelas (kelas.json) sekali saja menggunakan cache Streamlit."""
   folder_model = Path(__file__).resolve().parent / "model"
   model = keras.models.load_model(folder_model / "cek_segar.keras")
   with open(folder_model / "kelas.json", "r", encoding="utf-8") as f:
@@ -2008,6 +1376,53 @@ def muat_model():
   return model, kelas
 
 
+def _crop_tengah(img: Image.Image, rasio: float = 0.85) -> Image.Image:
+  """Memotong bagian tengah citra sebesar rasio tertentu (default 85%) agar fokus ke objek utama di tengah viewfinder kamera."""
+  w, h = img.size
+  cw, ch = max(16, int(w * rasio)), max(16, int(h * rasio))
+  x1 = (w - cw) // 2
+  y1 = (h - ch) // 2
+  return img.crop((x1, y1, x1 + cw, y1 + ch))
+
+
+def _prediksi_tta_multiview(
+    model,
+    img_full: Image.Image,
+    crop_raw: Image.Image,
+    crop_clean: Image.Image,
+) -> np.ndarray:
+  """Menjalankan Multi-View Test-Time Augmentation (6 sudut pandang & mirror dalam 1 batch) untuk memaksimalkan akurasi prediksi CNN di kondisi foto nyata."""
+  # 1) Crop alami (tanpa hapus latar agresif) + versi cermin horizontal (sesuai distribusi latih train.py)
+  v_raw = crop_raw.resize((UKURAN, UKURAN), Image.BILINEAR)
+  v_raw_flip = ImageOps.mirror(v_raw)
+
+  # 2) Crop terisolasi latar (latar dibersihkan Otsu) + versi cermin horizontal (tahan latar meja/tangan HP)
+  v_clean = _pad_persegi(crop_clean).resize((UKURAN, UKURAN), Image.BILINEAR)
+  v_clean_flip = ImageOps.mirror(v_clean)
+
+  # 3) Crop tengah 85% & citra penuh sebagai konteks global agar tidak gagal bila segmentasi meleset
+  v_center = _crop_tengah(img_full, 0.85).resize((UKURAN, UKURAN), Image.BILINEAR)
+  v_full = _pad_persegi(img_full).resize((UKURAN, UKURAN), Image.BILINEAR)
+
+  batch = np.stack(
+      [
+          np.array(v_raw, dtype=np.float32),
+          np.array(v_raw_flip, dtype=np.float32),
+          np.array(v_clean, dtype=np.float32),
+          np.array(v_clean_flip, dtype=np.float32),
+          np.array(v_center, dtype=np.float32),
+          np.array(v_full, dtype=np.float32),
+      ],
+      axis=0,
+  )
+  preds = model.predict(batch, verbose=0)
+  bobot = np.array([0.26, 0.18, 0.18, 0.12, 0.14, 0.12], dtype=np.float32)
+  return np.tensordot(bobot, preds, axes=(0, 0))
+
+
+# ==============================================================================
+# [BAGIAN 5] PIPELINE UTAMA ANALISIS CITRA TUNGGAL (FUSI DIP + CNN MOBILENETV3)
+# ==============================================================================
 def analisis_citra_tunggal(
     model,
     kelas: list[str],
@@ -2016,21 +1431,28 @@ def analisis_citra_tunggal(
     use_enhancement: bool = False,
     filter_mode: str = "Tanpa Filter",
 ) -> dict:
+  """Menjalankan pipeline lengkap analisis 1 objek: spatial filtering, ekstraksi HSV/Sobel/Laplacian, segmentasi Otsu, Multi-View TTA CNN, dan penilaian grade kesegaran."""
   w_asli, h_asli = gambar.size
+
+  # --- [STEP 1] Pre-processing Spatial Filter & Evaluasi Kualitas (PSNR/SSIM) ---
   gambar_proses = _terapkan_denoise(gambar, filter_mode)
   img_256 = gambar_proses.resize((256, 256), Image.BILINEAR)
   img_enh_256 = enhance_ringan(img_256) if use_enhancement else img_256
   metrik_kualitas = _metrik_kualitas(img_256, img_enh_256)
 
+  # --- [STEP 2] Ekstraksi Fitur Warna (HSV/YCbCr) & Tekstur (Sobel/Laplacian) ---
   arr_rgb = np.array(img_256, dtype=np.uint8)
   hsv = _rgb_ke_hsv(arr_rgb)
   ycrcb = _rgb_ke_ycrcb(arr_rgb)
   gray = ycrcb[..., 0] / 255.0
   h_ch, s_ch, v_ch = hsv[..., 0], hsv[..., 1], hsv[..., 2]
   cr_ch = ycrcb[..., 1]
-
-  mask_fg, (x1, y1, x2, y2) = _segmentasi_objek_utama(gambar_proses)
   mag_sobel, lap_map = _deteksi_tepi_sobel_laplacian(gray)
+
+  # --- [STEP 3] Segmentasi Objek Utama (Otsu) & Isolasi Latar Belakang ---
+  sumber_seg = gambar if filter_mode == "Sharpen" else gambar_proses
+  mask_fg, (x1, y1, x2, y2) = _segmentasi_objek_utama(sumber_seg)
+
   mask_jaring_global = _morph_dilate((v_ch > 0.84) & (s_ch < 0.14), radius=2)
   v_blackhat = (
       cv2.morphologyEx(
@@ -2055,9 +1477,9 @@ def analisis_citra_tunggal(
 
   crop_box = gambar_proses.crop((ox1, oy1, ox2, oy2))
   crop_clean, ada_jaring = _bersihkan_jaring_untuk_cnn(crop_box)
+  crop_raw = crop_clean.copy()
   img_full = gambar_proses.copy()
 
-  # Netralkan latar belakang di luar masker objek pada crop_clean agar mirip dataset latih
   mask_full_res = (
       np.array(
           Image.fromarray(np.uint8(mask_fg) * 255).resize(
@@ -2073,22 +1495,14 @@ def analisis_citra_tunggal(
   crop_clean = Image.fromarray(arr_crop)
 
   if use_enhancement:
+    crop_raw = enhance_ringan(crop_raw)
     crop_clean = enhance_ringan(crop_clean)
     img_full = enhance_ringan(img_full)
 
-  x_crop = np.array(
-      _pad_persegi(crop_clean).resize((UKURAN, UKURAN), Image.BILINEAR),
-      dtype=np.float32,
-  )
-  x_full = np.array(
-      _pad_persegi(img_full).resize((UKURAN, UKURAN), Image.BILINEAR),
-      dtype=np.float32,
-  )
-  preds = model.predict(np.stack([x_full, x_crop], axis=0), verbose=0)
-  prob_vec = 0.30 * preds[0] + 0.70 * preds[1]
+  # --- [STEP 4] Multi-View TTA Inferensi CNN MobileNetV3 (6 Sudut Pandang) ---
+  prob_vec = _prediksi_tta_multiview(model, img_full, crop_raw, crop_clean)
   hasil_cnn = simpulkan(prob_vec, kelas)
 
-  # Hitung probabilitas busuk khusus pada jenis komoditas yang terdeteksi
   jenis_terpilih = str(hasil_cnn["jenis"])
   p_segar_jenis, p_busuk_jenis = 0.0, 0.0
   for idx, nama_kelas in enumerate(kelas):
@@ -2107,6 +1521,7 @@ def analisis_citra_tunggal(
       else float(hasil_cnn["busuk"])
   )
 
+  # --- [STEP 5] Deteksi Bercak Nekrosis (Black-Hat) & Spora Kapang/Jamur ---
   kulit_m = mask_fg & (~mask_jaring_global)
   if int(np.sum(kulit_m)) < 80:
     kulit_m = mask_fg
@@ -2148,16 +1563,24 @@ def analisis_citra_tunggal(
   n_nek = int(np.sum(nek_m))
   n_jam = int(np.sum(jam_m))
   n_rusak = int(np.sum(np.logical_or(nek_m, jam_m)))
-  p_rusak = ((n_nek + n_jam) / (float(n_kulit) + 1e-8)) * 100.0
+  p_nekrosis = (n_nek / (float(n_kulit) + 1e-8)) * 100.0
   p_jamur = (n_jam / (float(n_kulit) + 1e-8)) * 100.0
+  p_rusak = ((n_nek + n_jam) / (float(n_kulit) + 1e-8)) * 100.0
   sobel_obj = float(np.mean(mag_sobel[kulit_interior]))
 
+  # --- [STEP 6] Fusi Skor Akhir (CNN + Visual Lesi) & Penentuan Grade Sortir ---
   prob_visual_busuk = float(np.clip(p_rusak / 32.0, 0.0, 1.0))
   yakin_jenis = float(hasil_cnn["yakin_jenis"])
   if ada_jaring:
     prob_busuk_akhir = float(0.45 * cnn_busuk + 0.55 * prob_visual_busuk)
   else:
-    bobot_cnn = 0.85 if yakin_jenis >= 0.70 else 0.72
+    # Beri bobot lebih tinggi ke CNN MobileNetV3 (akurasi uji ~98.96%) saat keyakinan tinggi
+    if yakin_jenis >= 0.85:
+      bobot_cnn = 0.90
+    elif yakin_jenis >= 0.70:
+      bobot_cnn = 0.85
+    else:
+      bobot_cnn = 0.75
     campuran = bobot_cnn * cnn_busuk + (1.0 - bobot_cnn) * prob_visual_busuk
     prob_busuk_akhir = float(
         max(campuran, cnn_busuk if cnn_busuk >= 0.50 else 0.0)
@@ -2186,6 +1609,7 @@ def analisis_citra_tunggal(
       "yakin_jenis": yakin_jenis,
       "di_bawah_ambang": yakin_jenis < ambang_dataset,
       "busuk": prob_busuk_akhir,
+      "cnn_busuk": cnn_busuk,
       "status_kondisi": status_kondisi,
       "skor_segar": skor_segar,
       "grade": grade,
@@ -2195,7 +1619,15 @@ def analisis_citra_tunggal(
           jenis_terpilih, h_med, s_med, v_med, p_rusak
       ),
       "diagnosis_singkat": _diagnosis_objek(
-          status_kondisi, prob_busuk_akhir, p_rusak, p_jamur, sobel_obj
+          status_kondisi,
+          prob_busuk_akhir,
+          cnn_busuk,
+          p_rusak,
+          p_nekrosis,
+          p_jamur,
+          sobel_obj,
+          filter_mode,
+          use_enhancement,
       ),
       "top_produk": hasil_cnn["top_produk"][:3],
   }
@@ -2240,8 +1672,8 @@ def analisis_citra_tunggal(
       "n_nekrosis": n_nek,
       "n_jamur": n_jam,
       "n_rusak": n_rusak,
-      "persen_nekrosis": (float(n_nek) / (float(n_kulit) + 1e-8)) * 100.0,
-      "persen_jamur": (float(n_jam) / (float(n_kulit) + 1e-8)) * 100.0,
+      "persen_nekrosis": float(p_nekrosis),
+      "persen_jamur": float(p_jamur),
       "persen_rusak": float(p_rusak),
       "sobel_mean": float(np.mean(mag_sobel[kulit_m])) if n_kulit > 0 else 0.0,
       "laplacian_var": float(np.var(lap_map[kulit_m])) if n_kulit > 0 else 0.0,
@@ -2274,104 +1706,8 @@ if not (FOLDER / "cek_segar.keras").exists() or not (
   st.stop()
 
 
-CONTOH_DIR = FOLDER.parent / "contoh"
-
-
-def _contoh_b64(rel: str) -> str:
-  try:
-    return base64.b64encode((CONTOH_DIR.parent / rel).read_bytes()).decode("ascii")
-  except Exception:
-    return ""
-
-
-def _kartu_contoh(item: dict, kind: str) -> str:
-  rel = item.get(kind)
-  src = _contoh_b64(rel) if rel else ""
-  nama = html.escape(str(item.get("nama", item.get("kelas", ""))))
-  if kind == "segar":
-    label, tag_cls = "Layak konsumsi · Segar", "tag-segar"
-  else:
-    label, tag_cls = "Tidak layak · Busuk", "tag-busuk"
-  img = (
-      f'<img src="data:image/jpeg;base64,{src}" alt="{nama} — {label}"/>'
-      if src
-      else '<div style="aspect-ratio:1/1;display:grid;place-items:center;background:#EFECE2;border-radius:10px;">🌿</div>'
-  )
-  return (
-      f'<div class="contoh-card">{img}'
-      f'<div class="contoh-nama">{nama}</div>'
-      f'<span class="contoh-tag {tag_cls}">{label}</span></div>'
-  )
-
-
-def _contoh_html() -> str:
-  try:
-    katalog = json.loads((CONTOH_DIR / "katalog.json").read_text(encoding="utf-8"))
-  except Exception:
-    return ""
-  segar_cards = "".join(_kartu_contoh(it, "segar") for it in katalog if it.get("segar"))
-  busuk_cards = "".join(_kartu_contoh(it, "busuk") for it in katalog if it.get("busuk"))
-  if not segar_cards and not busuk_cards:
-    return ""
-  total = len(katalog)
-  return f"""
-  <section class="contoh-section">
-    <div class="contoh-header">
-      <div>
-        <span class="arch-kicker">SAMPEL UJI KALIBRASI DATASET</span>
-        <h3>Contoh buah &amp; sayur: segar vs busuk</h3>
-      </div>
-      <span class="vp-badge">{total} Jenis Komoditas · Dataset Lokal</span>
-    </div>
-    <div class="contoh-split">
-      <div class="contoh-col contoh-col-segar">
-        <h4>Layak Konsumsi (Segar)</h4>
-        <div class="contoh-grid">{segar_cards}</div>
-      </div>
-      <div class="contoh-col contoh-col-busuk">
-        <h4>Tidak Layak Konsumsi (Busuk)</h4>
-        <div class="contoh-grid">{busuk_cards}</div>
-      </div>
-    </div>
-  </section>
-  """
-
-
-def _arsitektur_html() -> str:
-  return """
-  <section class="arch-section">
-    <span class="arch-kicker">ARSITEKTUR PENGOLAHAN CITRA</span>
-    <h2 class="arch-title">Implementasi Algoritma Pengolahan Citra pada Kualitas Pangan.</h2>
-    <div class="arch-grid">
-      <div class="arch-card">
-        <div class="arch-badge" style="background:rgba(22,48,32,0.1);color:#163020;">P02–P05</div>
-        <h4>Restorasi &amp; Spatial Filtering</h4>
-        <p>Menggunakan <strong>Gaussian LPF</strong> dan <strong>Median Filter</strong> (non-linear) untuk mereduksi <em>salt &amp; pepper noise</em>, <strong>Sharpen</strong> untuk penajaman tepi, serta <strong>CLAHE</strong> pada kanal Luminance LAB.</p>
-      </div>
-      <div class="arch-card">
-        <div class="arch-badge" style="background:rgba(217,119,6,0.14);color:#D97706;">P04</div>
-        <h4>Ekstraksi Ruang Warna HSV</h4>
-        <p>Mengonversi RGB 24-bit ke model <strong>HSV (Hue, Saturation, Value)</strong> untuk memisahkan degradasi klorofil (hijau) menuju karotenoid, antosianin, maupun bercak gelap.</p>
-      </div>
-      <div class="arch-card">
-        <div class="arch-badge" style="background:rgba(200,75,49,0.14);color:#C84B31;">P07–P09</div>
-        <h4>Deteksi Tepi &amp; Segmentasi</h4>
-        <p>Konvolusi gradien pertama <strong>Sobel</strong> dan turunan kedua <strong>Laplacian</strong> mendeteksi kerutan dehidrasi, lalu <strong>Thresholding Otsu</strong> mempartisi objek dan lesi nekrosis.</p>
-      </div>
-      <div class="arch-card">
-        <div class="arch-badge" style="background:rgba(45,90,63,0.14);color:#2D5A3F;">CNN</div>
-        <h4>Klasifikasi MobileNetV3</h4>
-        <p>Menggabungkan ciri morfologi permukaan (persentase area rusak &amp; kapang) dengan probabilitas jaringan saraf konvolusional <strong>MobileNetV3</strong> untuk keputusan sortir.</p>
-      </div>
-    </div>
-  </section>
-  """
-
-
-_contoh_markup = _contoh_html()
-
 # ==============================================================================
-# WORKSPACE BENTO 2 KOLOM (5:7)
+# [BAGIAN 6] ANTARMUKA PENGGUNA (UI STREAMLIT) — KONTROL PIPELINE & VIEWPORT
 # ==============================================================================
 col_kiri, col_kanan = st.columns([5, 7], gap="large")
 
@@ -2391,8 +1727,7 @@ with col_kiri:
     )
 
     viewport_slot = st.empty()
-
-    st.caption("Tahapan pemrosesan citra dari segmentasi biner Otsu hingga deteksi tepi Sobel.")
+    layer_control_slot = st.container()
 
     sumber = st.segmented_control(
         "Sumber Akuisisi Citra",
@@ -2404,9 +1739,7 @@ with col_kiri:
       sumber = "🖼️ Upload Galeri"
 
     if sumber == "📷 Scan Kamera":
-      berkas = st.camera_input(
-          "Ambil foto buah / sayur", label_visibility="collapsed"
-      )
+      berkas = _render_kamera_belakang()
     else:
       berkas = st.file_uploader(
           "Unggah foto buah atau sayur (JPG / PNG)",
@@ -2414,11 +1747,12 @@ with col_kiri:
           label_visibility="collapsed",
       )
 
+    # Kontrol pilihan filter spasial (Tanpa Filter, Median, Gaussian, Sharpen)
     filter_mode = st.segmented_control(
         "Pipeline Penapisan Citra (Spatial Filter)",
         ["Tanpa Filter", "Median", "Gaussian", "Sharpen"],
         default="Tanpa Filter",
-        help="Median untuk noise bintik, Gaussian untuk noise halus, Sharpen untuk mempertegas foto agak blur.",
+        help="Pilih metode penapisan piksel sebelum citra diekstrak dan diklasifikasikan.",
     )
     if filter_mode is None:
       filter_mode = "Tanpa Filter"
@@ -2429,21 +1763,12 @@ with col_kiri:
         help="Meningkatkan kontras lokal pada kanal Luminance (L) ruang warna LAB.",
     )
 
-    ambang_dataset = st.slider(
-        "Ambang Keyakinan Model",
-        min_value=0.35,
-        max_value=0.90,
-        value=0.52,
-        step=0.03,
-        help="Menampilkan peringatan jika keyakinan klasifikasi jenis di bawah ambang ini.",
-    )
-
     k_info = _info_kernel(filter_mode, pakai_enhancement)
     st.markdown(
         _html_bersih(f"""
         <div class="kernel-panel">
           <div class="kernel-head">
-            <span class="kernel-head-title">Matriks Konvolusi &amp; Parameter</span>
+            <span class="kernel-head-title">Fungsi &amp; Kegunaan Spatial Filter Aktif</span>
             <span class="kernel-head-dim">{html.escape(k_info['dim'])}</span>
           </div>
           <div class="kernel-body">
@@ -2451,11 +1776,30 @@ with col_kiri:
             <div>
               <div class="kernel-desc-title">{html.escape(k_info['title'])}</div>
               <div class="kernel-desc-text">{html.escape(k_info['desc'])}</div>
+              <div class="kernel-desc-text" style="margin-top:0.25rem;color:#163020;font-weight:500;">{html.escape(k_info['use'])}</div>
             </div>
           </div>
         </div>
         """),
         unsafe_allow_html=True,
+    )
+
+    with st.expander("Panduan Lengkap Semua Mode Spatial Filter (P02–P05)"):
+      st.markdown("""
+- **Tanpa Filter:** Memakai sinyal RGB asli tanpa modifikasi kernel. Paling akurat untuk foto yang sudah tajam dan cukup cahaya.
+- **Median (3×3):** Menghapus bintik noise tajam (*salt-and-pepper*) atau debu sensor kamera tanpa membuat tepi objek buram.
+- **Gaussian (σ=1.1):** Menghaluskan derau frekuensi tinggi akibat pencahayaan rendah agar tekstur kulit terbaca lebih stabil.
+- **Sharpen (Unsharp Mask):** Mempertegas batas tepi dan bercak pada foto yang kabur/kurang fokus (*Varians Laplacian < 65*).
+- **CLAHE (Kanal L - LAB):** Menyeimbangkan kontras lokal pada foto yang terlalu gelap agar bercak memar/jamur di area bayangan terlihat jelas.
+      """)
+
+    ambang_dataset = st.slider(
+        "Ambang Keyakinan Model",
+        min_value=0.35,
+        max_value=0.90,
+        value=0.52,
+        step=0.03,
+        help="Menampilkan peringatan jika keyakinan klasifikasi jenis di bawah ambang ini.",
     )
 
     with st.expander(f"Daftar {len(JENIS_DATASET)} Komoditas dalam Dataset"):
@@ -2522,16 +1866,48 @@ else:
   )
   durasi = time.perf_counter() - mulai
 
-  with col_kiri:
-    with st.container(key="viewport_layer_scroll"):
-      mode_view = st.segmented_control(
-          "Layer Visualisasi Viewport",
-          ["Lokalisasi CNN", "Citra Asli", "Tepi Sobel", "Segmentasi Lesi", "Biner Otsu", "Ruang HSV"],
-          default="Lokalisasi CNN",
-          key="viewport_layer",
-      )
+  # Kontrol Layer Visualisasi Viewport + Keterangan Fungsi & Kegunaan
+  with layer_control_slot:
+    mode_view = st.segmented_control(
+        "Layer Visualisasi Viewport",
+        [
+            "Lokalisasi CNN",
+            "Citra Asli",
+            "Tepi Sobel",
+            "Segmentasi Lesi",
+            "Biner Otsu",
+            "Ruang HSV",
+        ],
+        default="Lokalisasi CNN",
+        key="viewport_layer",
+    )
     if mode_view is None:
       mode_view = "Lokalisasi CNN"
+
+    info_vp = _info_layer_viewport(mode_view)
+    st.markdown(
+        _html_bersih(f"""
+        <div class="info-guide-box">
+          <div class="info-guide-head">
+            <span class="info-guide-title">Layer Aktif: {html.escape(mode_view)}</span>
+            <span class="info-guide-tag">{html.escape(info_vp['kode'])}</span>
+          </div>
+          <p class="info-guide-text"><strong>Fungsi:</strong> {html.escape(info_vp['fungsi'])}</p>
+          <span class="info-guide-use"><strong>Kegunaan:</strong> {html.escape(info_vp['guna'])}</span>
+        </div>
+        """),
+        unsafe_allow_html=True,
+    )
+
+    with st.expander("Ringkasan Fungsi 6 Layer Visualisasi Viewport"):
+      st.markdown("""
+- **Lokalisasi CNN:** Menampilkan kotak deteksi objek beserta jenis komoditas, status Segar/Busuk, dan skor keyakinan akhir.
+- **Citra Asli:** Menampilkan foto input mentah sebelum diberi anotasi atau masker warna.
+- **Tepi Sobel (P07):** Mendeteksi garis kontur dan tekstur kerutan kulit akibat dehidrasi/kerusakan permukaan.
+- **Segmentasi Lesi (P09):** Menyoroti area nekrosis busuk (**Merah**) dan spora kapang/jamur (**Biru**) pada permukaan kulit.
+- **Biner Otsu (P09):** Menampilkan masker pemisahan objek utama (putih) dari latar belakang (hitam).
+- **Ruang HSV (P04):** Memetakan komponen Hue, Saturation, dan Value untuk melihat degradasi pigmen warna kulit.
+      """)
 
   peta_img = {
       "Lokalisasi CNN": (hasil_scan["vis_deteksi"], "MODE: DETEKSI OBJEK & BOUNDING BOX"),
@@ -2566,7 +1942,7 @@ else:
 
 
 # ==============================================================================
-# ISI LAPORAN DIAGNOSTIK DI KOLOM KANAN
+# [BAGIAN 7] PANEL LAPORAN DIAGNOSTIK, PERINGATAN BLUR/SHARPEN & EKSPOR CSV
 # ==============================================================================
 if hasil_scan is None:
   report_slot.markdown(
@@ -2584,7 +1960,6 @@ if hasil_scan is None:
           </div>
         </div>
       </div>
-
       <div class="bento-metrics">
         <div class="bento-box">
           <div class="bento-box-label">Indeks Kesegaran</div>
@@ -2602,36 +1977,6 @@ if hasil_scan is None:
           <div class="bento-box-sub">Deteksi nekrosis &amp; spora kapang</div>
         </div>
       </div>
-
-      <div class="telemetry-section">
-        <div class="telemetry-head">
-          <span class="telemetry-title">Telemetri Ekstraksi Matriks Piksel</span>
-          <span class="telemetry-res">Resolusi Analisis: 256×256 px</span>
-        </div>
-        <div class="telemetry-grid">
-          <div class="tele-card">
-            <span class="tele-code">P04 • Ruang HSV</span>
-            <span class="tele-val">H:— S:— V:—</span>
-            <span class="tele-note">Menunggu citra</span>
-          </div>
-          <div class="tele-card">
-            <span class="tele-code">P07 • Gradien Sobel</span>
-            <span class="tele-val">0.000</span>
-            <span class="tele-note">Tekstur epidermis</span>
-          </div>
-          <div class="tele-card">
-            <span class="tele-code">P07 • Var. Laplacian</span>
-            <span class="tele-val">0.00</span>
-            <span class="tele-note">Ketajaman tepi</span>
-          </div>
-          <div class="tele-card">
-            <span class="tele-code">P09 • Rasio Objek</span>
-            <span class="tele-val">0.0%</span>
-            <span class="tele-note">Segmentasi Otsu</span>
-          </div>
-        </div>
-      </div>
-
       <div class="rec-box">
         <div class="rec-icon">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
@@ -2671,6 +2016,13 @@ else:
     peringatan_html += f"""
     <div class="warn-banner">
       <strong>Deteksi Citra Blur (Var. Laplacian: {hasil_scan['laplacian_var']:.1f}):</strong> Fokus gambar rendah sehingga detail tekstur kulit &amp; tepi bercak berkurang. Aktifkan filter <strong>Sharpen</strong> atau ambil ulang foto dengan fokus lebih tajam.
+    </div>
+    """
+
+  if filter_mode == "Sharpen" and hasil_scan["laplacian_var"] > 250.0:
+    peringatan_html += f"""
+    <div class="warn-banner">
+      <strong>Citra Sudah Tajam (Var. Laplacian: {hasil_scan['laplacian_var']:.1f}):</strong> Filter <strong>Sharpen</strong> hanya disarankan untuk foto buram (Laplacian &lt; 65). Gunakan mode <strong>Tanpa Filter</strong> untuk hasil klasifikasi paling akurat.
     </div>
     """
 
@@ -2759,7 +2111,6 @@ else:
             <span class="tele-note">{hasil_scan['n_objek']:,} px valid</span>
           </div>
         </div>
-
         <div class="hist-box">
           <div class="hist-head">
             <span>P03 • Distribusi Histogram Intensitas RGB Permukaan (0–255)</span>
@@ -2805,7 +2156,7 @@ else:
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
         </div>
         <div style="flex:1;">
-          <h4 class="rec-title">Diagnosis &amp; Rekomendasi Penanganan</h4>
+          <h4 class="rec-title">Alasan Keputusan &amp; Rekomendasi Penanganan</h4>
           <p class="rec-text">{html.escape(obj['diagnosis_singkat'])}</p>
           <div class="rec-top3">Top-3 Probabilitas: {kandidat_top}</div>
         </div>
@@ -2818,7 +2169,7 @@ else:
   penulis = csv.writer(buf_csv)
   penulis.writerow([
       "Jenis", "Grade", "Kondisi", "Skor segar", "Area rusak (%)",
-      "Kematangan", "Keyakinan jenis", "Filter aktif", "Diagnosis",
+      "Kematangan", "Keyakinan jenis", "Filter aktif", "Alasan Diagnosis",
   ])
   penulis.writerow([
       obj["jenis"], obj["grade"], obj["status_kondisi"], obj["skor_segar"],
@@ -2837,7 +2188,7 @@ else:
 
 
 # ==============================================================================
-# TAB ANALISIS MENDALAM
+# [BAGIAN 8] TAB ANALISIS MENDALAM (VISUALISASI PIPELINE, RUMUS, HSV & METRIK)
 # ==============================================================================
 if hasil_scan is not None:
   obj = hasil_scan["objek"]
@@ -2861,7 +2212,6 @@ if hasil_scan is not None:
         caption="2. Segmentasi Biner Otsu + Morfologi Closing",
         width="stretch",
     )
-
     c3, c4 = st.columns(2)
     c3.image(
         hasil_scan["vis_segmentasi"],
@@ -2881,7 +2231,6 @@ if hasil_scan is not None:
 2. **Operasi Morfologi (*Closing & Opening*):** Menutup lubang kecil pada masker biner objek sekaligus membersihkan derau latar.
 3. **Foam-Net Color Inpainting:** Mengisi pola kisi jaring pelindung (bila ada) dengan warna median kulit buah sebelum diklasifikasikan oleh CNN.
     """)
-
     st.subheader("2. Perhitungan Persentase Luas Kerusakan Jaringan")
     st.latex(
         r"P_{\text{rusak}} = \frac{N_{\text{nekrosis}} + N_{\text{jamur}}}{N_{\text{kulit}}} \times 100\%"
@@ -2892,14 +2241,13 @@ if hasil_scan is not None:
 - **Piksel Kapang / Jamur ($N_{{\\text{{jamur}}}}$):** `{hasil_scan['n_jamur']:,}` piksel ({hasil_scan['persen_jamur']:.2f}%)
 - **Persentase Area Rusak Total ($P_{{\\text{{rusak}}}}$):** **`{hasil_scan['persen_rusak']:.2f}%`**
     """)
-
     st.subheader("3. Ekstraksi Tekstur Konvolusi Sobel & Varians Laplacian")
     st.latex(
         r"\bar{G}_{\text{Sobel}} = \frac{1}{N_{\text{kulit}}} \sum_{(x,y) \in \text{Kulit}} \sqrt{G_x(x,y)^2 + G_y(x,y)^2}"
     )
     st.markdown(f"""
-- **Rata-rata Gradien Sobel ($\\bar{{G}}_{{\\text{{Sobel}}}}$):** `{hasil_scan['sobel_mean']:.4f}` *(mengukur kekasaran/kerutan permukaan kulit)*
-- **Varians Laplacian ($\\sigma^2_{{\\text{{Lap}}}}$):** `{hasil_scan['laplacian_var']:.2f}` *(mengukur ketajaman tepi detail citra)*
+- **Rata-rata Gradien Sobel ($\\bar{{G}}_{{\\text{{Sobel}}}}$):** `{hasil_scan['sobel_mean']:.4f}`
+- **Varians Laplacian ($\\sigma^2_{{\\text{{Lap}}}}$):** `{hasil_scan['laplacian_var']:.2f}`
     """)
 
   with tab3:
@@ -2926,7 +2274,6 @@ if hasil_scan is not None:
               f"{hasil_scan['mean_cr']:.1f}",
           ],
       })
-
     st.markdown("**Distribusi Histogram Intensitas RGB (Permukaan Buah Valid):**")
     st.area_chart(
         {
@@ -2944,11 +2291,6 @@ if hasil_scan is not None:
     citra_gauss = dasar.filter(ImageFilter.GaussianBlur(radius=1.1))
     citra_clahe = enhance_ringan(dasar)
 
-    st.caption(
-        "Perbandingan filter peredam derau (P02/P05) dan peningkatan kontras"
-        " CLAHE. Metrik dihitung pada kanal grayscale terhadap citra asli."
-    )
-
     m1, m2, m3 = st.columns(3)
     m1.metric("MSE (asli vs CLAHE)", f"{metrik['mse']:.1f}")
     m2.metric("PSNR", f"{metrik['psnr']:.2f} dB")
@@ -2960,7 +2302,6 @@ if hasil_scan is not None:
     k3.image(citra_gauss, caption="Gaussian σ=1.1", width="stretch")
     k4.image(citra_clahe, caption="CLAHE (kanal L)", width="stretch")
 
-    st.markdown("**Perbandingan metrik tiap filter:**")
     baris_metrik = []
     for nama_filter, citra in [
         ("Median 3×3", citra_median),
@@ -2976,22 +2317,109 @@ if hasil_scan is not None:
       })
     st.table(baris_metrik)
 
-    st.latex(
-        r"\text{MSE} = \frac{1}{MN}\sum_{x=0}^{M-1}\sum_{y=0}^{N-1}\left[f(x,y)-g(x,y)\right]^2"
-    )
-    st.latex(
-        r"\text{PSNR} = 10\log_{10}\left(\frac{255^2}{\text{MSE}}\right)\ \text{dB}"
-    )
-    st.latex(
-        r"\text{SSIM} = \frac{(2\mu_f\mu_g + C_1)(2\sigma_{fg} + C_2)}{(\mu_f^2 + \mu_g^2 + C_1)(\sigma_f^2 + \sigma_g^2 + C_2)}"
-    )
-
 
 # ==============================================================================
-# SEKSI ARSITEKTUR & CONTOH DATASET + FOOTER
+# [BAGIAN 9] KATALOG CONTOH DATASET, ARSITEKTUR SISTEM & FOOTER
 # ==============================================================================
-st.markdown(_html_bersih(_arsitektur_html()), unsafe_allow_html=True)
+CONTOH_DIR = FOLDER.parent / "contoh"
 
+
+def _contoh_b64(rel: str) -> str:
+  """Membaca file gambar contoh dataset dari disk dan mengonversinya menjadi string base64."""
+  try:
+    return base64.b64encode((CONTOH_DIR.parent / rel).read_bytes()).decode("ascii")
+  except Exception:
+    return ""
+
+
+def _kartu_contoh(item: dict, kind: str) -> str:
+  """Membuat kartu HTML satu sampel komoditas (segar atau busuk) untuk galeri katalog dataset."""
+  rel = item.get(kind)
+  src = _contoh_b64(rel) if rel else ""
+  nama = html.escape(str(item.get("nama", item.get("kelas", ""))))
+  label, tag_cls = (
+      ("Layak konsumsi · Segar", "tag-segar")
+      if kind == "segar"
+      else ("Tidak layak · Busuk", "tag-busuk")
+  )
+  img = (
+      f'<img src="data:image/jpeg;base64,{src}" alt="{nama} — {label}"/>'
+      if src
+      else '<div style="aspect-ratio:1/1;display:grid;place-items:center;background:#EFECE2;border-radius:10px;">🌿</div>'
+  )
+  return (
+      f'<div class="contoh-card">{img}'
+      f'<div class="contoh-nama">{nama}</div>'
+      f'<span class="contoh-tag {tag_cls}">{label}</span></div>'
+  )
+
+
+def _contoh_html() -> str:
+  """Menyusun blok HTML lengkap bagian katalog perbandingan contoh buah & sayur segar vs busuk."""
+  try:
+    katalog = json.loads((CONTOH_DIR / "katalog.json").read_text(encoding="utf-8"))
+  except Exception:
+    return ""
+  segar_cards = "".join(_kartu_contoh(it, "segar") for it in katalog if it.get("segar"))
+  busuk_cards = "".join(_kartu_contoh(it, "busuk") for it in katalog if it.get("busuk"))
+  if not segar_cards and not busuk_cards:
+    return ""
+  return f"""
+  <section class="contoh-section">
+    <div class="contoh-header">
+      <div>
+        <span class="arch-kicker">SAMPEL UJI KALIBRASI DATASET</span>
+        <h3>Contoh buah &amp; sayur: segar vs busuk</h3>
+      </div>
+      <span class="vp-badge">{len(katalog)} Jenis Komoditas · Dataset Lokal</span>
+    </div>
+    <div class="contoh-split">
+      <div class="contoh-col contoh-col-segar">
+        <h4>Layak Konsumsi (Segar)</h4>
+        <div class="contoh-grid">{segar_cards}</div>
+      </div>
+      <div class="contoh-col contoh-col-busuk">
+        <h4>Tidak Layak Konsumsi (Busuk)</h4>
+        <div class="contoh-grid">{busuk_cards}</div>
+      </div>
+    </div>
+  </section>
+  """
+
+
+st.markdown(
+    _html_bersih("""
+    <section class="arch-section">
+      <span class="arch-kicker">ARSITEKTUR PENGOLAHAN CITRA</span>
+      <h2 class="arch-title">Implementasi Algoritma Pengolahan Citra pada Kualitas Pangan.</h2>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <div class="arch-badge" style="background:rgba(22,48,32,0.1);color:#163020;">P02–P05</div>
+          <h4>Restorasi &amp; Spatial Filtering</h4>
+          <p>Menggunakan <strong>Gaussian LPF</strong> dan <strong>Median Filter</strong> untuk mereduksi derau, <strong>Unsharp Mask</strong> untuk penajaman tepi, serta <strong>CLAHE</strong> pada kanal Luminance LAB.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-badge" style="background:rgba(217,119,6,0.14);color:#D97706;">P04</div>
+          <h4>Ekstraksi Ruang Warna HSV</h4>
+          <p>Mengonversi RGB 24-bit ke model <strong>HSV (Hue, Saturation, Value)</strong> untuk memisahkan degradasi klorofil menuju karotenoid maupun bercak gelap.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-badge" style="background:rgba(200,75,49,0.14);color:#C84B31;">P07–P09</div>
+          <h4>Deteksi Tepi &amp; Segmentasi</h4>
+          <p>Konvolusi gradien pertama <strong>Sobel</strong> dan <strong>Laplacian</strong> mendeteksi kerutan dehidrasi, lalu <strong>Thresholding Otsu</strong> mempartisi objek dan lesi nekrosis.</p>
+        </div>
+        <div class="arch-card">
+          <div class="arch-badge" style="background:rgba(45,90,63,0.14);color:#2D5A3F;">CNN</div>
+          <h4>Klasifikasi MobileNetV3</h4>
+          <p>Menggabungkan ciri morfologi permukaan (area rusak &amp; kapang) dengan probabilitas jaringan saraf konvolusional <strong>MobileNetV3</strong> untuk keputusan sortir.</p>
+        </div>
+      </div>
+    </section>
+    """),
+    unsafe_allow_html=True,
+)
+
+_contoh_markup = _contoh_html()
 if _contoh_markup:
   st.markdown(_html_bersih(_contoh_markup), unsafe_allow_html=True)
 
@@ -3003,70 +2431,4 @@ st.markdown(
     </div>
     """),
     unsafe_allow_html=True,
-)
-
-# ---------- Frontend-only smooth scroll + IntersectionObserver reveal ----------
-st.iframe(
-    r"""
-<script>
-(function(){
-  const p = window.parent;
-  const doc = p.document;
-  if (!doc || !doc.body) return;
-  const reduced = p.matchMedia && p.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const selectors = [
-    '.editorial-hero',
-    '.kpi', '.bento-box', '.tele-card', '.hist-box',
-    '.rec-box', '.arch-card', '.contoh-card', '.step-card',
-    '.scanner-shell', '.telemetry-section', '.kernel-panel',
-    '.st-key-left_lab_card', '.st-key-right_report_card',
-    '.st-key-viewport_layer', '[data-testid="stMetric"]',
-    '.botaniq-footer'
-  ].join(',');
-
-  if (p.__cekSegarScrollObserver) { p.__cekSegarScrollObserver.disconnect(); }
-  if (p.__cekSegarScrollMutation) { p.__cekSegarScrollMutation.disconnect(); }
-
-  function show(el) {
-    el.classList.add('is-visible');
-  }
-
-  function scan() {
-    const els = Array.from(doc.querySelectorAll(selectors));
-    if (reduced) {
-      els.forEach(function(el){ el.classList.add('reveal','is-visible'); });
-      return;
-    }
-    els.forEach(function(el){
-      if (el.classList.contains('reveal')) return;
-      el.classList.add('reveal');
-      if (p.__cekSegarScrollObserver) p.__cekSegarScrollObserver.observe(el);
-    });
-  }
-
-  doc.documentElement.style.scrollBehavior = reduced ? 'auto' : 'smooth';
-
-  if (reduced || !('IntersectionObserver' in p)) {
-    scan();
-    return;
-  }
-
-  p.__cekSegarScrollObserver = new p.IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if (entry.isIntersecting) {
-        show(entry.target);
-        p.__cekSegarScrollObserver.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-
-  scan();
-
-  // Streamlit reruns append/replace nodes; rescan, jangan hide ulang.
-  p.__cekSegarScrollMutation = new p.MutationObserver(function(){ scan(); });
-  p.__cekSegarScrollMutation.observe(doc.body, { childList: true, subtree: true });
-})();
-</script>
-""",
-    height=1,
 )

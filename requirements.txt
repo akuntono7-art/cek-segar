@@ -1,5 +1,5 @@
 tensorflow>=2.17
-streamlit>=1.49
+streamlit>=1.51
 scikit-learn
 pillow
 numpy
