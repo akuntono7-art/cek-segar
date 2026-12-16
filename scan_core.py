@@ -270,12 +270,28 @@ def _segmentasi_objek_utama(
       int(ys.max()) + 1,
   )
 
+def _pad_persegi(
+    img: Image.Image,
+    warna_latar: tuple[int, int, int] = (255, 255, 255),
+    margin: float = 1.0,
+) -> Image.Image:
+  w, h = img.size
+  sisi = max(1, int(round(max(w, h) * margin)))
+  kanvas = Image.new("RGB", (sisi, sisi), warna_latar)
+  kanvas.paste(img, ((sisi - w) // 2, (sisi - h) // 2))
+  return kanvas
+
+
 def _terapkan_denoise(img: Image.Image, mode: str) -> Image.Image:
-  """Filter peredam derau (P02/P05)."""
+  """Filter peredam derau / penajaman spasial."""
   if mode == "Median":
     return img.filter(ImageFilter.MedianFilter(size=3))
   if mode == "Gaussian":
     return img.filter(ImageFilter.GaussianBlur(radius=1.1))
+  if mode == "Sharpen":
+    return img.filter(
+        ImageFilter.UnsharpMask(radius=1.2, percent=65, threshold=6)
+    )
   return img
 
 def _metrik_kualitas(a: Image.Image, b: Image.Image) -> dict:
@@ -358,20 +374,21 @@ def analisis_citra_tunggal(
   by2 = min(h_asli, int(y2 / 256.0 * h_asli))
 
   crop_box = gambar_proses.crop((ox1, oy1, ox2, oy2))
-  crop_clean, ada_jaring = _bersihkan_jaring_untuk_cnn(crop_box)
+  crop_raw, ada_jaring = _bersihkan_jaring_untuk_cnn(crop_box)
   img_full = gambar_proses.copy()
-  if use_enhancement:
-    crop_clean = enhance_ringan(crop_clean)
-    img_full = enhance_ringan(img_full)
 
-  x_crop = np.array(
-      crop_clean.resize((UKURAN, UKURAN), Image.BILINEAR), dtype=np.float32
+  mask_full_res = (
+      np.array(
+          Image.fromarray(np.uint8(mask_fg) * 255).resize(
+              (w_asli, h_asli), Image.NEAREST
+          )
+      )
+      > 127
   )
-  x_full = np.array(
-      img_full.resize((UKURAN, UKURAN), Image.BILINEAR), dtype=np.float32
+  mask_crop = mask_full_res[oy1:oy2, ox1:ox2]
+  prob_vec = _prediksi_tta_multiview(
+      model, img_full, crop_raw, mask_crop, use_enhancement=use_enhancement
   )
-  preds = model.predict(np.stack([x_full, x_crop], axis=0), verbose=0)
-  prob_vec = 0.65 * preds[0] + 0.35 * preds[1]
   hasil_cnn = simpulkan(prob_vec, kelas)
 
   kulit_m = mask_fg & (~mask_jaring_global)
@@ -448,6 +465,28 @@ def analisis_citra_tunggal(
   else:
     grade = "Grade A (Layak Kirim)"
 
+  p_nekrosis = (n_nek / (float(n_kulit) + 1e-8)) * 100.0
+  lap_var_obj = float(np.var(lap_map[kulit_m])) if n_kulit > 0 else 0.0
+  mean_h_obj = float(np.mean(h_ch[kulit_m])) if n_kulit > 0 else 0.0
+  mean_s_obj = float(np.mean(s_ch[kulit_m])) * 100.0 if n_kulit > 0 else 0.0
+  mean_v_obj = float(np.mean(v_ch[kulit_m])) * 100.0 if n_kulit > 0 else 0.0
+  persen_obj_val = (float(n_kulit) / 65536.0) * 100.0
+
+  narasi_proses = _narasi_proses_filtering(
+      filter_mode=filter_mode,
+      pakai_clahe=use_enhancement,
+      ada_jaring=ada_jaring,
+      persen_objek=persen_obj_val,
+      mean_h=mean_h_obj,
+      mean_s=mean_s_obj,
+      mean_v=mean_v_obj,
+      sobel_val=sobel_obj,
+      laplacian_var=lap_var_obj,
+      persen_nekrosis=p_nekrosis,
+      persen_jamur=p_jamur,
+  )
+  catatan_mirip = _catatan_kemiripan_visual(hasil_cnn["top_produk"][:3])
+
   objek_info = {
       "box": (bx1, by1, bx2, by2),
       "jenis": str(hasil_cnn["jenis"]),
@@ -462,8 +501,20 @@ def analisis_citra_tunggal(
       "kematangan": _estimasi_kematangan(
           str(hasil_cnn["jenis"]), h_med, s_med, v_med, p_rusak
       ),
+      "penjelasan_proses": narasi_proses,
+      "catatan_kemiripan": catatan_mirip,
       "diagnosis_singkat": _diagnosis_objek(
-          status_kondisi, prob_busuk_akhir, p_rusak, p_jamur, sobel_obj
+          str(hasil_cnn["jenis"]),
+          status_kondisi,
+          prob_busuk_akhir,
+          cnn_busuk,
+          yakin_jenis,
+          p_rusak,
+          p_nekrosis,
+          p_jamur,
+          sobel_obj,
+          filter_mode,
+          use_enhancement,
       ),
       "top_produk": hasil_cnn["top_produk"][:3],
   }
@@ -557,24 +608,250 @@ def _estimasi_kematangan(
     return "Matang"
   return "—"
 
+KELOMPOK_MIRIP = [
+    (
+        {"Tomat", "Paprika"},
+        "Tomat dan Paprika memiliki kemiripan warna serta permukaan mengkilap. "
+        "Bedanya, tomat umumnya berbentuk bulat halus dengan kelopak tipis, "
+        "sedangkan paprika cenderung berlekuk (berlobus) dengan gagang tebal. "
+        "Karena data latih paprika segar didominasi warna hijau, foto paprika "
+        "merah atau tomat hijau sebaiknya memperlihatkan lekukan bentuk dan tangkainya.",
+    ),
+    (
+        {"Okra", "Pare", "Timun"},
+        "Okra, Pare, dan Timun sama-sama berbentuk sayur hijau memanjang. "
+        "Bedanya, pare memiliki permukaan kulit berbintil kasar, okra berbentuk "
+        "lebih ramping dengan ujung meruncing serta rusuk memanjang, sedangkan "
+        "timun berbentuk silinder dengan permukaan relatif licin dan kedua ujung tumpul.",
+    ),
+]
+
+
+def _catatan_kemiripan_visual(top_produk: list[tuple[str, float]]) -> str:
+  if len(top_produk) < 2:
+    return ""
+  (j1, p1), (j2, p2) = top_produk[0], top_produk[1]
+  if p2 < 0.10 and (p1 - p2) >= 0.45:
+    return ""
+  for grup, penjelasan in KELOMPOK_MIRIP:
+    if j1 in grup and j2 in grup:
+      return f"Catatan Kemiripan Visual ({j1} {p1:.0%} vs {j2} {p2:.0%}): {penjelasan}"
+  return ""
+
+
+def _prediksi_tta_multiview(
+    model,
+    img_full: Image.Image,
+    crop_raw: Image.Image,
+    mask_crop: np.ndarray,
+    use_enhancement: bool = False,
+) -> np.ndarray:
+  crop_sumber = enhance_ringan(crop_raw) if use_enhancement else crop_raw
+  arr_raw = np.array(crop_sumber, dtype=np.uint8)
+  b_pts = np.concatenate(
+      [arr_raw[0, :], arr_raw[-1, :], arr_raw[:, 0], arr_raw[:, -1]]
+  )
+  warna_tepi = tuple(int(v) for v in np.median(b_pts, axis=0))
+  has_fg = (
+      mask_crop.shape[:2] == arr_raw.shape[:2]
+      and 0.12 < float(np.mean(mask_crop)) < 0.96
+  )
+
+  v_nat = _pad_persegi(crop_sumber, warna_tepi, margin=1.08).resize(
+      (UKURAN, UKURAN), Image.BILINEAR
+  )
+  v_nat_flip = ImageOps.mirror(v_nat)
+
+  arr_w = arr_raw.copy()
+  if has_fg:
+    arr_w[~mask_crop] = 255
+  img_w = Image.fromarray(arr_w)
+  v_white = _pad_persegi(img_w, (255, 255, 255), margin=1.06).resize(
+      (UKURAN, UKURAN), Image.BILINEAR
+  )
+  v_white_zoom = _pad_persegi(img_w, (255, 255, 255), margin=1.28).resize(
+      (UKURAN, UKURAN), Image.BILINEAR
+  )
+
+  arr_d = arr_raw.copy()
+  if has_fg:
+    arr_d[~mask_crop] = 16
+  img_d = Image.fromarray(arr_d)
+  v_dark = _pad_persegi(img_d, (16, 16, 16), margin=1.12).resize(
+      (UKURAN, UKURAN), Image.BILINEAR
+  )
+
+  img_f = enhance_ringan(img_full) if use_enhancement else img_full
+  v_full = _pad_persegi(img_f, warna_tepi, margin=1.0).resize(
+      (UKURAN, UKURAN), Image.BILINEAR
+  )
+
+  batch = np.stack(
+      [
+          np.array(v_nat, dtype=np.float32),
+          np.array(v_nat_flip, dtype=np.float32),
+          np.array(v_white, dtype=np.float32),
+          np.array(v_white_zoom, dtype=np.float32),
+          np.array(v_dark, dtype=np.float32),
+          np.array(v_full, dtype=np.float32),
+      ],
+      axis=0,
+  )
+  preds = model.predict(batch, verbose=0)
+  bobot_dasar = np.array([0.22, 0.14, 0.16, 0.12, 0.14, 0.22], dtype=np.float32)
+  max_p = np.max(preds, axis=1)
+  bobot_eff = bobot_dasar * (0.45 + 0.55 * max_p)
+  bobot_eff = bobot_eff / (float(np.sum(bobot_eff)) + 1e-8)
+  return np.tensordot(bobot_eff, preds, axes=(0, 0))
+
+
+def _narasi_proses_filtering(
+    filter_mode: str,
+    pakai_clahe: bool,
+    ada_jaring: bool,
+    persen_objek: float,
+    mean_h: float,
+    mean_s: float,
+    mean_v: float,
+    sobel_val: float,
+    laplacian_var: float,
+    persen_nekrosis: float,
+    persen_jamur: float,
+) -> str:
+  if filter_mode == "Median":
+    tahap_filter = (
+        "Setelah citra melalui proses filtering menggunakan Median Filter 3×3"
+        " untuk membersihkan bintik noise sensor tanpa mengaburkan garis tepi"
+    )
+  elif filter_mode == "Gaussian":
+    tahap_filter = (
+        "Setelah citra melalui proses filtering menggunakan Gaussian Filter"
+        " (smoothing) untuk menghaluskan gangguan noise pencahayaan rendah"
+    )
+  elif filter_mode == "Sharpen":
+    tahap_filter = (
+        "Setelah citra melalui proses penajaman menggunakan filter Unsharp Mask"
+        " untuk mempertegas batas tepi dan detail tekstur permukaan"
+    )
+  else:
+    tahap_filter = (
+        "Setelah citra diproses langsung dari sinyal warna RGB asli (tanpa"
+        " filter penghalus tambahan agar detail tekstur tetap alami)"
+    )
+
+  if pakai_clahe:
+    tahap_filter += (
+        " lalu dilanjutkan dengan pemerataan kontras lokal CLAHE pada kanal"
+        " pencahayaan agar area bayangan terlihat lebih seimbang"
+    )
+  if ada_jaring:
+    tahap_filter += (
+        ", serta pembersihan pola jaring pelindung buah agar tidak mengganggu"
+        " pembacaan kulit"
+    )
+
+  tahap_seg = (
+      f", objek dipisahkan dari latar belakang melalui segmentasi ambang Otsu"
+      f" dan penyempurnaan morfologi hingga diperoleh area permukaan kulit"
+      f" seluas {persen_objek:.1f}% dari citra."
+  )
+
+  if 65.0 <= mean_h <= 165.0:
+    warna_teks = "hijau (klorofil)"
+  elif mean_h < 30.0 or mean_h > 330.0:
+    warna_teks = "merah hingga jingga"
+  elif 30.0 <= mean_h < 65.0:
+    warna_teks = "kuning hingga oranye"
+  else:
+    warna_teks = "pigmen kulit alami"
+
+  tekstur_teks = (
+      "berkerut atau bertekstur cukup kasar"
+      if sobel_val > 0.25
+      else "relatif halus dan merata"
+  )
+  fokus_teks = (
+      "agak buram / kurang fokus"
+      if laplacian_var < 65.0
+      else ("cukup tajam" if laplacian_var < 220.0 else "sangat tajam")
+  )
+
+  return (
+      tahap_filter
+      + tahap_seg
+      + f" Citra kemudian dikonversi ke ruang warna HSV yang menunjukkan"
+      f" dominasi warna {warna_teks} dengan kepekatan {mean_s:.0f}% dan"
+      f" kecerahan {mean_v:.0f}%. Dari pemindaian tepi menggunakan filter"
+      f" Sobel, tekstur kulit terbaca {tekstur_teks} (indeks tepi"
+      f" {sobel_val:.3f}), sedangkan pengecekan ketajaman menggunakan filter"
+      f" Laplacian menunjukkan foto {fokus_teks} (skor {laplacian_var:.1f})."
+      f" Terakhir, penyaringan morfologi Black-Hat pada area kulit mendeteksi"
+      f" indikasi bercak gelap/nekrosis sebesar {persen_nekrosis:.1f}% dan"
+      f" bercak pucat/kapang sebesar {persen_jamur:.1f}%."
+  )
+
+
 def _diagnosis_objek(
+    jenis: str,
     status_label: str,
     prob_busuk: float,
+    cnn_busuk: float,
+    yakin_jenis: float,
     persen_rusak: float,
+    persen_nekrosis: float,
     persen_jamur: float,
     sobel_val: float,
+    filter_mode: str,
+    pakai_clahe: bool,
 ) -> str:
+  nama_pipeline = filter_mode + (" + CLAHE" if pakai_clahe else "")
+  ringkas = (
+      f"Ringkasan akhir ({nama_pipeline}): keyakinan jenis {jenis}"
+      f" {yakin_jenis:.0%}, peluang busuk gabungan {prob_busuk:.0%}"
+      f" (prediksi model {cnn_busuk:.0%}), bercak gelap {persen_nekrosis:.1f}%,"
+      f" dan indikasi kapang {persen_jamur:.1f}%."
+  )
   if status_label == "Perlu Cek Ulang":
-    return "Skor klasifikasi/kerusakan berada di area batas — cek pencahayaan & bercak"
+    return (
+        f"Berdasarkan hasil penyaringan citra dan pembacaan model, sampel"
+        f" {jenis} berada di zona batas (peluang busuk {prob_busuk:.0%})."
+        " Periksa ulang sisi lain permukaan buah atau ambil foto ulang dengan"
+        f" pencahayaan lebih merata. {ringkas}"
+    )
   if prob_busuk < 0.38 and persen_rusak < 8.0:
-    return "Jaringan sehat & pigmen kulit cerah"
+    return (
+        f"Dari gabungan hasil pemrosesan citra dan klasifikasi model, sampel"
+        f" {jenis} dinyatakan SEGAR (layak konsumsi) karena warna kulit tampak"
+        " merata, tekstur permukaan masih utuh, serta hampir tidak ditemukan"
+        f" bercak gelap pembusukan maupun pertumbuhan jamur. {ringkas}"
+    )
   if prob_busuk < 0.38:
-    return "Memar ringan / oksidasi permukaan"
+    return (
+        f"Dari hasil pemrosesan citra dan klasifikasi model, sampel {jenis}"
+        " secara umum masih tergolong SEGAR, namun mulai terlihat sedikit"
+        f" oksidasi atau memar ringan pada {persen_rusak:.1f}% area kulit."
+        f" {ringkas}"
+    )
   if persen_jamur >= 4.0:
-    return "Infeksi kapang / jamur pascapanen"
+    return (
+        f"Dari hasil pemrosesan citra dan klasifikasi model, sampel {jenis}"
+        " dinyatakan BUSUK karena terdeteksi bercak pucat bersaturasi rendah"
+        f" seluas {persen_jamur:.1f}% yang menandakan pertumbuhan jamur/kapang"
+        f" pada permukaan kulit. {ringkas}"
+    )
   if sobel_val > 0.28 and persen_rusak < 14.0:
-    return "Dehidrasi & kerutan fisiologis"
-  return "Nekrosis jaringan / antraknosa / bakteri"
+    return (
+        f"Dari hasil pemrosesan citra dan klasifikasi model, sampel {jenis}"
+        " dinyatakan BUSUK / MENUA karena filter tepi Sobel membaca permukaan"
+        f" kulit yang berkerut cukup kuat (indeks {sobel_val:.3f}) akibat"
+        f" penyusutan air serta diperkuat pola kerusakan pada model. {ringkas}"
+    )
+  return (
+      f"Dari hasil pemrosesan citra dan klasifikasi model, sampel {jenis}"
+      " dinyatakan BUSUK karena penyaringan area kulit menemukan dominasi"
+      f" bercak gelap/nekrosis ({persen_nekrosis:.1f}%) dan pola kerusakan"
+      f" jaringan pada permukaan. {ringkas}"
+  )
 
 def _gambar_kotak_deteksi(gambar: Image.Image, hasil: dict) -> Image.Image:
   kanvas = gambar.copy()
